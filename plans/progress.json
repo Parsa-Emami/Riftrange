@@ -6,10 +6,10 @@
   "commits": [
     {
       "id": "C01",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "C01 synthetic reference contract and regressions authored; acceptance pending actual checks."
     },
     {
       "id": "C02",

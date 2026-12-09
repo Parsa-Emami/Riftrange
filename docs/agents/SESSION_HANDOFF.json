@@ -1,20 +1,18 @@
 {
   "project": "RiftRange",
-  "date": "2026-10-16",
-  "base_commit": "d342b8675a5c55eab45ba30241fcca5cc7af882a",
-  "scope": "Repair CI for all main and Dependabot heads: historical source records, exact current Git checkout and real regression tests",
+  "date": "2026-12-09",
+  "base_commit": "1ad1ca14c3ab7aee0067d9d00f7821d28ce4c1af",
+  "scope": "C01 reference specification only",
   "core_tasks_verified": [],
   "commands": [
-    "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
-    "python3 scripts/verify_ci_source.py",
-    "npm run check",
-    "npm run test:clone"
+    "npm run validate:plan",
+    "node scripts/verify-reference.mjs",
+    "node --test tests/web/reference-contract.test.mjs"
   ],
-  "validation_results": "docs/evidence/ci-integrity-repair.json",
-  "final_source_identity": "Read the source_identity in docs/evidence/oss-roadmap.json; it excludes evidence and SHA256SUMS.txt to avoid recursive hashing. This is a source digest, not a fabricated remote commit ID.",
+  "validation_results": "docs/evidence/C01.json",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C01",
   "next_command": "npm run plan -- next",
-  "continuation": "See docs/engineering/CI_SOURCE_INTEGRITY.md for source proof scope. Historical evidence retains its original source; current runtime results are the actual new CI jobs. Core implementation remains at the existing next task."
+  "continuation": "Verify C01 before starting C02. No provider execution or engine acceptance."
 }

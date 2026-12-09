@@ -1,26 +1,201 @@
 {
+  "schema_version": 1,
   "project": "RiftRange",
   "status": "planned acceptance contract; not executed domain proof",
-  "input": "repository-authored synthetic licensed fixtures",
+  "engine_executed": false,
+  "provenance": "Repository-authored synthetic specification; no external dataset or real user data",
+  "license": "Apache-2.0",
+  "fixtures": {
+    "positive": "tests/fixtures/riftrange/C01/positive.json",
+    "invalid": "tests/fixtures/riftrange/C01/invalid.json",
+    "expected": "tests/fixtures/riftrange/C01/expected.json"
+  },
   "steps": [
-    "Validate one fixed template",
-    "start rootless nodes",
-    "prove egress deny",
-    "heartbeat",
-    "kill/restart orchestrator",
-    "reconcile",
-    "run safe scenario",
-    "repeated stop with no resource leaks."
+    {
+      "id": "validate-template",
+      "action": "Validate repository-owned fixed template",
+      "expected": {
+        "state": "READY",
+        "observable": "Template accepted; exactly one synthetic node; deny-by-default network.",
+        "event_type": "none",
+        "event_id": null,
+        "audit_action": "template.validate",
+        "projection": "ready",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "only matching owned resources permitted"
+      }
+    },
+    {
+      "id": "acquire-lease",
+      "action": "Acquire ownership and fencing token before side effects",
+      "expected": {
+        "state": "PROVISIONING",
+        "observable": "Lease bound to workspace and lab; stale token cannot create resources.",
+        "event_type": "lab.requested.v1",
+        "event_id": "event-demo-2",
+        "audit_action": "lab.request",
+        "projection": "provisioning",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "only matching owned resources permitted"
+      }
+    },
+    {
+      "id": "start-nodes",
+      "action": "Start rootless nodes; interrupt after first observed resource",
+      "expected": {
+        "state": "PROVISIONING",
+        "observable": "Owned node and isolated network observed; no RUNNING transition before health checks.",
+        "event_type": "lab.provisioning_started.v1",
+        "event_id": "event-demo-3",
+        "audit_action": "lab.provision",
+        "projection": "provisioning",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "only matching owned resources permitted"
+      }
+    },
+    {
+      "id": "restart-reconcile",
+      "action": "Restart orchestrator during provisioning and reconcile",
+      "expected": {
+        "state": "PROVISIONING",
+        "observable": "Recover authoritative lab and lease; adopt only matching owned resources; no duplicate nodes or networks.",
+        "event_type": "lab.reconciled.v1",
+        "event_id": "event-demo-4",
+        "audit_action": "lab.reconcile",
+        "projection": "provisioning",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "only matching owned resources permitted"
+      }
+    },
+    {
+      "id": "prove-egress-deny",
+      "action": "Verify egress denial and observed node health",
+      "expected": {
+        "state": "RUNNING",
+        "observable": "Controlled synthetic denied probe; required node and policy healthy before RUNNING.",
+        "event_type": "lab.observed_state_changed.v1",
+        "event_id": "event-demo-5",
+        "audit_action": "lab.observe",
+        "projection": "running",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "only matching owned resources permitted"
+      }
+    },
+    {
+      "id": "heartbeat",
+      "action": "Observe agent heartbeat; expire and recover heartbeat",
+      "expected": {
+        "state": "RUNNING",
+        "observable": "Agent becomes DEGRADED on expiry; authoritative lab is retained; fresh authorized heartbeat restores agent ONLINE.",
+        "event_type": "agent.heartbeat_received.v1",
+        "event_id": "event-demo-6",
+        "audit_action": "agent.heartbeat",
+        "projection": "running",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "only matching owned resources permitted"
+      }
+    },
+    {
+      "id": "run-safe-scenario",
+      "action": "Execute fixed health observation capability",
+      "expected": {
+        "state": "RUNNING",
+        "observable": "Run COMPLETED with one bounded health observation and portable synthetic report; no arbitrary execution.",
+        "event_type": "none",
+        "event_id": null,
+        "audit_action": "scenario.run",
+        "projection": "running",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "only matching owned resources permitted"
+      }
+    },
+    {
+      "id": "stop",
+      "action": "Stop lab and release owned resources",
+      "expected": {
+        "state": "TERMINATED",
+        "observable": "Owned containers, networks and mounts return to baseline; lease released; unrelated resources unchanged.",
+        "event_type": "lab.terminated.v1",
+        "event_id": "event-demo-8",
+        "audit_action": "lab.stop",
+        "projection": "terminated",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "owned resource delta = 0; unrelated resources unchanged"
+      }
+    },
+    {
+      "id": "repeat-stop",
+      "action": "Repeat stop after restart",
+      "expected": {
+        "state": "TERMINATED",
+        "observable": "Idempotent outcome; no new resources or duplicate terminal transition.",
+        "event_type": "none",
+        "event_id": null,
+        "audit_action": "lab.stop",
+        "projection": "terminated",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "owned resource delta = 0; unrelated resources unchanged"
+      }
+    },
+    {
+      "id": "restore",
+      "action": "Restore authoritative metadata and rebuild projections in disposable environment",
+      "expected": {
+        "state": "TERMINATED",
+        "observable": "Same lab identity, terminal state, report digest and audit history; zero owned resource leaks; measure RPO/RTO.",
+        "event_type": "none",
+        "event_id": null,
+        "audit_action": "restore.verify",
+        "projection": "terminated",
+        "metrics": [
+          "riftrange_orphan_resources",
+          "riftrange_reconciliation_lag_seconds"
+        ],
+        "cleanup": "owned resource delta = 0; unrelated resources unchanged"
+      }
+    }
   ],
   "expected_invariants": [
     "Only allowlisted scenario capabilities",
     "Lease/fencing ownership before side effects",
-    "RUNNING requires observed healthy resources"
+    "RUNNING requires observed healthy resources",
+    "Termination is idempotent and converges even after orchestrator restart"
   ],
   "negative_uat": [
-    "یک template ثابت را راه‌اندازی و stop کن؛ container/network/mount اضافه باقی نماند",
-    "orchestrator وسط provisioning کشته شود؛ restart به حالت صحیح برسد",
-    "سناریو اجازهٔ shell دلخواه، mount میزبان و هدف اینترنتی ندهد"
+    "unknown-capability",
+    "host-mount",
+    "internet-target",
+    "stale-fence",
+    "unhealthy-node",
+    "cross-workspace",
+    "foreign-resource"
   ],
   "clean_host_commands": [
     "git clone https://github.com/Parsa-Emami/Riftrange.git",

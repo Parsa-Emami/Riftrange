@@ -1,0 +1,14 @@
+{
+  "planning_template": false,
+  "commit_id": "C01",
+  "source_identity": null,
+  "passed": false,
+  "scope": "Synthetic reference specification only",
+  "commands": [],
+  "results": [],
+  "observed_limitations": [
+    "Local clone unavailable (DNS failure); CI acceptance not yet observed.",
+    "Engine and Podman not executed; C01 does not certify runtime."
+  ],
+  "fixture_license": "Apache-2.0"
+}

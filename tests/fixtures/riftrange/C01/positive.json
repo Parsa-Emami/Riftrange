@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "provenance": "Repository-authored synthetic specification; no external dataset or real user data",
+  "license": "Apache-2.0",
+  "identities": {
+    "project": "riftrange",
+    "workspace": "workspace-demo",
+    "lab": "lab-demo-01",
+    "template": "template-harmless-v1",
+    "agent": "agent-demo",
+    "lease": "lease-demo-01",
+    "scenario": "scenario-health-v1",
+    "run": "run-demo-01",
+    "correlation": "correlation-demo-01"
+  },
+  "actor": {
+    "id": "operator-demo",
+    "role": "operator",
+    "workspace": "workspace-demo"
+  },
+  "template": {
+    "id": "template-harmless-v1",
+    "name": "Harmless local health lab",
+    "ttl_seconds": 1800,
+    "nodes": [
+      {
+        "id": "node-demo-01",
+        "role": "health-observer"
+      }
+    ],
+    "network_policy": {
+      "egress": "deny",
+      "external_targets": [],
+      "host_mounts": []
+    },
+    "capabilities": [
+      "observe-health"
+    ],
+    "image_pin": "deferred to C02; no runnable image specified"
+  },
+  "ownership": {
+    "project": "riftrange",
+    "workspace": "workspace-demo",
+    "lab": "lab-demo-01",
+    "lease": "lease-demo-01",
+    "fencing": "required before side effects"
+  },
+  "limits": {
+    "active_labs": 1,
+    "nodes_per_lab": 3,
+    "job_concurrency": 1,
+    "lab_ttl_minutes": 30
+  }
+}
