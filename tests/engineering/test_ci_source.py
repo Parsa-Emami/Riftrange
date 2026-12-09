@@ -86,14 +86,22 @@ class CiSourceTest(unittest.TestCase):
 
     def test_every_passed_evidence_file_is_bound_to_its_own_historical_tree(self):
         c02_path = 'docs/evidence/C02.json'
+        tested_commit = self.git('rev-parse', 'HEAD').strip()
+        tested_tree = self.git('rev-parse', 'HEAD^{tree}').strip()
         identity = ci_source.source_identity(self.index_files())
-        self.write(c02_path, json.dumps({'passed': True, 'source_identity': identity, 'scope': 'Synthetic C02 fixture'}))
+        self.write(c02_path, json.dumps({
+            'passed': True,
+            'source_identity': identity,
+            'tested_git_sha': tested_commit,
+            'tested_tree': tested_tree,
+            'scope': 'Synthetic C02 fixture',
+        }))
         self.commit('Add a second source-bound evidence record')
         proof = ci_source.verify(self.root)
         records = {item['path']: item for item in proof['historical_evidence_records']}
         self.assertEqual(identity, records[c02_path]['source_identity'])
         self.assertTrue(records[c02_path]['passed'])
-        self.assertEqual(self.git('rev-parse', 'HEAD').strip(), records[c02_path]['commit'])
+        self.assertEqual(tested_commit, records[c02_path]['commit'])
 
         self.write(c02_path, json.dumps({'passed': True, 'source_identity': 'sha256:' + '0' * 64}))
         self.commit('Forge the second evidence identity')
