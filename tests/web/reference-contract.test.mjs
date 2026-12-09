@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir, mkdtemp, rm, symlink, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -9,6 +10,9 @@ const root = fileURLToPath(new URL('../../',import.meta.url));
 const scenario = JSON.parse(await readFile(new URL('../scenarios/clone-to-value.json',import.meta.url),'utf8'));
 test('C01 reference contract passes and hashes all three fixtures', async () => {
   const result = await verifyReference();
+  const cli = JSON.parse(execFileSync(process.execPath,['scripts/verify-reference.mjs'],{cwd:root,encoding:'utf8',timeout:10000}));
+  assert.deepEqual(cli,result);
+  console.log('C01_REFERENCE_PROOF '+JSON.stringify(cli));
   assert.equal(result.steps,10);
   assert.equal(result.negative_cases,7);
   assert.equal(Object.keys(result.fixture_sha256).length,3);
