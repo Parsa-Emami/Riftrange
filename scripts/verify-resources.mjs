@@ -185,7 +185,7 @@ export function verifyCIHelperPackages(manifest, {
   for (const item of manifest.provider_helpers.apt_packages) {
     const installed = run('dpkg-query', ['-W', '-f=${Version}', item.package]).trim();
     check(installed === item.version, 'Ubuntu helper package version mismatch: ' + item.package);
-    const installedFiles = run('dpkg-query', ['-L', item.package]).split(/\\r?\\n/);
+    const installedFiles = run('dpkg-query', ['-L', item.package]).split(/\r?\n/);
     for (const command of item.commands) {
       const executable = installedFiles.find(path => path.endsWith('/' + command));
       check(Boolean(executable), 'Required helper file missing from package: ' + command);
