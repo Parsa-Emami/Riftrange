@@ -46,6 +46,19 @@ jobs:
           sudo chown "$(id -u):$(id -g)" "$runtime_dir"
           chmod 700 "$runtime_dir"
           echo "XDG_RUNTIME_DIR=$runtime_dir" >> "$GITHUB_ENV"
+          storage_root="$RUNNER_TEMP/riftrange-podman/storage"
+          run_root="$runtime_dir/containers"
+          mkdir -p "$storage_root" "$run_root"
+          cat > "$RUNNER_TEMP/riftrange-storage.conf" <<EOF
+          [storage]
+          driver = "overlay"
+          graphroot = "$storage_root"
+          runroot = "$run_root"
+
+          [storage.options.overlay]
+          mount_program = "/usr/bin/fuse-overlayfs"
+          EOF
+          echo "CONTAINERS_STORAGE_CONF=$RUNNER_TEMP/riftrange-storage.conf" >> "$GITHUB_ENV"
       - name: Verify exact Ubuntu helper package versions
         run: node scripts/verify-resources.mjs --verify-helper-packages
       - name: Download versioned upstream archives
