@@ -85,7 +85,7 @@ test('C02 verifies exact Ubuntu helper package versions and command ownership', 
       }
       if (command === 'dpkg-query' && args[0] === '-L') {
         const item = manifest.provider_helpers.apt_packages.find(value => value.package === args[1]);
-        return item.commands.map(commandName => '/usr/libexec/podman/' + commandName).join('\n');
+        return item.commands.flatMap(commandName => ['/etc/apparmor.d/abstractions/' + commandName, '/usr/bin/' + commandName]).join('\n');
       }
       if (command === 'test' && args[0] === '-x') return '';
       throw new Error('unexpected helper probe');
