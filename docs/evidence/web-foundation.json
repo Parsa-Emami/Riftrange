@@ -3,7 +3,7 @@
   "date": "2026-10-15",
   "scope": "web foundation; domain engines not certified",
   "passed": true,
-  "source_identity": "sha256:9842fd1258ab2063f2450ee73fe42d305ddf089d28d90ed2b6ff57fa3a67cb04",
+  "source_identity": "sha256:6dcafcd3ccdd87e34b3b59c47396883134ccc946e3273dd25ff51fd159cc4c5a",
   "identity_reproduction": "python3 scripts/source_identity.py --check",
   "web_tasks_verified": [
     "W01",
