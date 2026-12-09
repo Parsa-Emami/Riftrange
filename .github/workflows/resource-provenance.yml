@@ -100,6 +100,16 @@ jobs:
           echo "RIFTRANGE_GO=$RUNNER_TEMP/riftrange-resources/go/bin/go" >> "$GITHUB_ENV"
           echo "RIFTRANGE_NPM=$RUNNER_TEMP/riftrange-resources/node-v24.19.0-linux-x64/bin/npm" >> "$GITHUB_ENV"
           ./bin/podman --version
+      - name: Inspect rootless provider diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          id
+          printf 'subuid: '; grep "^$(id -un):" /etc/subuid || true
+          printf 'subgid: '; grep "^$(id -un):" /etc/subgid || true
+          printf 'runtime: %s\\n' "$XDG_RUNTIME_DIR"
+          "$RIFTRANGE_PODMAN" --log-level=debug info --format '{{.Host.Security.Rootless}}' || true
+          "$RIFTRANGE_PODMAN" --log-level=debug info --format '{{.Host.NetworkBackend}}' || true
       - name: Probe non-root host, provider and required helpers
         run: node scripts/verify-resources.mjs --probe-host
       - name: Record helper versions observed on the runner

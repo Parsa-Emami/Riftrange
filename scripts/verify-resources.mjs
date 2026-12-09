@@ -219,7 +219,8 @@ export function probeHost(manifest, {
       result.observed[key] = output.slice(0, 2000);
       if (!accept(output)) result.blockers.push(key + ': required exact version/capability not observed');
     } catch (error) {
-      result.blockers.push(key + ': required probe unavailable (' + (error.code ?? 'error') + ')');
+      const detail = error.stderr ? Buffer.from(error.stderr).toString('utf8').trim() : error.message;
+      result.blockers.push(key + ': required probe unavailable (' + (error.code ?? 'error') + ')' + (detail ? ' — ' + detail.slice(0, 500) : ''));
     }
   };
 
