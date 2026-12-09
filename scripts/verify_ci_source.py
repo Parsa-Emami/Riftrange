@@ -130,21 +130,32 @@ def verify(root):
     count = verify_manifest(cache[manifest_commit])
     evidence_records = []
     for path in evidence_paths:
-        evidence_commit = origin(root, path)
-        if evidence_commit not in cache:
-            cache[evidence_commit] = tree_files(root, evidence_commit)
-        files = cache[evidence_commit]
-        if path not in files:
+        evidence_origin_commit = origin(root, path)
+        if evidence_origin_commit not in cache:
+            cache[evidence_origin_commit] = tree_files(root, evidence_origin_commit)
+        origin_files = cache[evidence_origin_commit]
+        if path not in origin_files:
             raise IntegrityError('Missing historical evidence: ' + path)
-        evidence = json.loads(files[path]['bytes'])
+        evidence = json.loads(origin_files[path]['bytes'])
         if not isinstance(evidence, dict):
             raise IntegrityError('Evidence record must be an object: ' + path)
+        tested_commit = evidence.get('tested_git_sha') or evidence_origin_commit
+        if not isinstance(tested_commit, str) or not re.fullmatch(r'[0-9a-f]{40}', tested_commit):
+            raise IntegrityError('Evidence tested_git_sha must be a full Git commit SHA: ' + path)
+        if tested_commit not in cache:
+            cache[tested_commit] = tree_files(root, tested_commit)
+        files = cache[tested_commit]
+        tested_tree = git(root, 'rev-parse', tested_commit + '^{tree}').decode().strip()
+        if evidence.get('passed') is True and evidence.get('tested_tree') and evidence['tested_tree'] != tested_tree:
+            raise IntegrityError('Evidence tested_tree does not match tested_git_sha: ' + path)
         recorded_identity = evidence.get('source_identity')
         if evidence.get('passed') is True and recorded_identity != source_identity(files):
-            raise IntegrityError('Recorded evidence does not match its historical Git source identity: ' + path)
+            raise IntegrityError('Recorded evidence does not match its tested Git source identity: ' + path)
         evidence_records.append({
             'path': path,
-            'commit': evidence_commit,
+            'commit': tested_commit,
+            'evidence_origin_commit': evidence_origin_commit,
+            'tested_tree': tested_tree,
             'passed': evidence.get('passed') is True,
             'source_identity': recorded_identity,
         })

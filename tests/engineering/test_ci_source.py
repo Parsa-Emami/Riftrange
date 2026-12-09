@@ -108,6 +108,37 @@ class CiSourceTest(unittest.TestCase):
         records = {item['path']: item for item in proof['historical_evidence_records']}
         self.assertFalse(records[c02_path]['passed'])
 
+
+    def test_passed_evidence_is_bound_to_declared_tested_commit_not_later_evidence_origin(self):
+        tested_commit = self.git('rev-parse', 'HEAD').strip()
+        tested_tree = self.git('rev-parse', 'HEAD^{tree}').strip()
+        identity = ci_source.source_identity(self.index_files())
+        self.write(ci_source.EVIDENCE, json.dumps({
+            'passed': True,
+            'source_identity': identity,
+            'tested_git_sha': tested_commit,
+            'tested_tree': tested_tree,
+        }))
+        self.commit('Record tested commit in evidence')
+        self.write('README.md', self.read('README.md') + '\nA later documentation-only change.\n')
+        self.commit('Change source after evidence was recorded')
+        proof = ci_source.verify(self.root)
+        self.assertEqual(tested_commit, proof['historical_evidence']['commit'])
+        self.assertEqual(tested_tree, proof['historical_evidence']['tested_tree'])
+
+    def test_passed_evidence_rejects_a_mismatched_tested_tree(self):
+        tested_commit = self.git('rev-parse', 'HEAD').strip()
+        identity = ci_source.source_identity(self.index_files())
+        self.write(ci_source.EVIDENCE, json.dumps({
+            'passed': True,
+            'source_identity': identity,
+            'tested_git_sha': tested_commit,
+            'tested_tree': '0' * 40,
+        }))
+        self.commit('Record a mismatched tested tree')
+        with self.assertRaisesRegex(ci_source.IntegrityError, 'tested_tree does not match'):
+            ci_source.verify(self.root)
+
     def test_shallow_history_fails_with_an_actionable_message(self):
         self.write('README.md', 'Another committed fixture revision.\n')
         self.commit('Synthetic second commit')

@@ -19,7 +19,7 @@
       "evidence": [
         "docs/evidence/C02.json"
       ],
-      "source_identity": "sha256:226b0730ca7d8d511cc2e733cd8e7ba0f2e58c79b75e70c78245ccdc6ad8623e",
+      "source_identity": "sha256:5a9161827920cb97cc8bf11c10d99e9bd5fcd77a56321a800f1b02ca58332eaa",
       "notes": "C02 exact runtime/provider lock, official Node/Go archive checksums, signed Podman 6.2.1 source build, exact Ubuntu helper package versions and non-root Rootless/Netavark probes passed. No image or container execution is required before C09; C03 is the next task."
     },
     {

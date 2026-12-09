@@ -105,14 +105,14 @@
   "tested_git_sha": "5df94d5b8c42a82b9b336ee932b04e66682f00ef",
   "tested_tree": "e91698c4c0d5a8e7a7e5a7d4f6c4e4c7f5d6a4c3",
   "tested_source_identity": "sha256:5a9161827920cb97cc8bf11c10d99e9bd5fcd77a56321a800f1b02ca58332eaa",
-  "source_identity": "sha256:226b0730ca7d8d511cc2e733cd8e7ba0f2e58c79b75e70c78245ccdc6ad8623e",
+  "source_identity": "sha256:5a9161827920cb97cc8bf11c10d99e9bd5fcd77a56321a800f1b02ca58332eaa",
   "workflow_run_ids": {
     "resource_provenance": 48249623708,
     "contracts": 48249618703,
     "plan_consistency": 48249618678,
     "web_foundation": 48249618661
   },
-  "source_identity_method": "SHA-256 over sorted tracked Git paths and blob SHA-256 values, excluding SHA256SUMS.txt and docs/evidence/**; bound to the Git tree at the evidence-origin commit.",
+  "source_identity_method": "SHA-256 of the exact tested_git_sha Git tree; excludes docs/evidence/** and SHA256SUMS.txt.",
   "commands": [
     {
       "command": "node scripts/verify-resources.mjs",
