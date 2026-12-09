@@ -78,7 +78,7 @@ class CiSourceTest(unittest.TestCase):
             ci_source.verify(self.root)
 
     def test_forged_evidence_identity_is_rejected(self):
-        self.write(ci_source.EVIDENCE, json.dumps({'source_identity': 'sha256:' + '0' * 64}))
+        self.write(ci_source.EVIDENCE, json.dumps({'passed': True, 'source_identity': 'sha256:' + '0' * 64}))
         self.commit('Synthetic forged evidence')
         with self.assertRaisesRegex(ci_source.IntegrityError, 'historical Git source identity'):
             ci_source.verify(self.root)
