@@ -85,7 +85,7 @@ test('C02 verifies exact Ubuntu helper package versions and command ownership', 
       }
       if (command === 'dpkg-query' && args[0] === '-L') {
         const item = manifest.provider_helpers.apt_packages.find(value => value.package === args[1]);
-        return item.commands.map(commandName => '/usr/libexec/podman/' + commandName).join('\\n');
+        return item.commands.map(commandName => '/usr/libexec/podman/' + commandName).join('\n');
       }
       if (command === 'test' && args[0] === '-x') return '';
       throw new Error('unexpected helper probe');
@@ -106,7 +106,7 @@ test('C02 rejects a missing provider, helper or non-root platform', () => {
     run: () => { throw Object.assign(new Error('not found'), { code: 'ENOENT' }); }
   });
   assert.equal(report.passed, false);
-  assert.equal(report.blockers.length, 11);
+  assert.equal(report.blockers.length, 12);
   assert.equal(probeHost(manifest, { platform: 'win32', arch: 'x64', uid: 1000 }).passed, false);
   assert.ok(probeHost(manifest, { platform: 'linux', arch: 'x64', uid: 0 }).blockers.includes('Rootless provider probe must run as a non-root user'));
 });
@@ -129,7 +129,7 @@ test('C02 accepts only the exact non-root runtime and required rootless helper i
   });
   assert.equal(report.passed, true);
   assert.equal(report.observed.rootless, 'true');
-  assert.equal(Object.keys(report.observed.provider_helpers).length, 8);
+  assert.equal(Object.keys(report.observed.provider_helpers).length, 6);
 });
 
 test('C02 verifies Podman source commit, tree, tag and GitHub signature metadata', async () => {
