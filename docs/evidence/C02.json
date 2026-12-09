@@ -111,5 +111,56 @@
     "contracts": 48249618703,
     "plan_consistency": 48249618678,
     "web_foundation": 48249618661
-  }
+  },
+  "source_identity_method": "SHA-256 over sorted tracked Git paths and blob SHA-256 values, excluding SHA256SUMS.txt and docs/evidence/**; bound to the Git tree at the evidence-origin commit.",
+  "commands": [
+    {
+      "command": "node scripts/verify-resources.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-resources.mjs --verify-downloads $RUNNER_TEMP/riftrange-resources",
+      "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-resources.mjs --verify-podman-source $RUNNER_TEMP/podman-src",
+      "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-resources.mjs --verify-helper-packages",
+      "exit_code": 0
+    },
+    {
+      "command": "node scripts/verify-resources.mjs --probe-host",
+      "exit_code": 0
+    },
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0
+    }
+  ]
 }
