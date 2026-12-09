@@ -1,31 +1,24 @@
 {
   "project": "RiftRange",
   "date": "2026-12-09",
-  "base_commit": "1ad1ca14c3ab7aee0067d9d00f7821d28ce4c1af",
-  "scope": "C01 frozen reference specification verified on implementation candidate",
+  "base_commit": "d5395ababbd99f490e72982a499b0af59bd43a6a",
+  "scope": "C02 candidate resource lock and validator",
   "core_tasks_verified": [
     "C01"
   ],
   "commands": [
     "npm run validate:plan",
-    "node scripts/verify-reference.mjs",
+    "node scripts/verify-resources.mjs",
     "npm test",
-    "python3 scripts/plan.py validate",
-    "python3 scripts/validate_repo.py",
-    "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
-    "python3 scripts/verify_ci_source.py",
-    "npm ci --ignore-scripts",
-    "npm run build",
-    "npm run test:browser",
-    "npm run test:clone",
-    "npm run package:web"
+    "node scripts/verify-resources.mjs --probe-host",
+    "node scripts/verify-resources.mjs --verify-downloads DIR"
   ],
-  "validation_results": "docs/evidence/C01.json",
+  "validation_results": "docs/evidence/C02.json",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C02",
   "next_command": "npm run plan -- next",
-  "continuation": "C01 specification proof is recorded in docs/evidence/C01.json. C02 locks official runtime/provider/image versions, digests and licenses. No engine/provider execution claimed. Subsequent metadata-only commit requires its own CI.",
+  "continuation": "C02 is not yet verified; run metadata regressions, verify official downloaded bytes, exact required rootless host and matching source build/image source provenance. Do not advance C03 prematurely.",
   "final_source_identity": "sha256:577968217fcf570b942fb0895e8b55fde79ac4717abdf374b532af5a987b8691",
   "tested_git_sha": "df15185a38f19a5905623e4856f5392cc49784ac",
   "tested_tree": "e6aedaddb3184bc642a415f18363eb33976750a0",

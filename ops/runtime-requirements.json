@@ -24,5 +24,15 @@
   "full_engine_platform_target": "Linux x86_64; other platforms need their own installed evidence",
   "paid_or_cloud_account_required": false,
   "owned_domain_required": false,
-  "versions": "Web versions are locked now; resolve exact engine/provider pins from official sources at C02."
+  "versions": "Candidate pins in docs/engineering/toolchain-lock.json; strict host probe and official artifact integrity checks required before C02 verified.",
+  "required_engine_resources": [
+    "Go compiler",
+    "Podman local engine (not remote client)",
+    "rootless user namespace, subordinate UID/GID, OCI runtime, networking and storage helpers",
+    "digest-pinned harmless reference image"
+  ],
+  "optional_resources": [
+    "No external report-import provider selected"
+  ],
+  "privileges": "Run as a non-root user; administrator sets host prerequisites separately; no privileged runtime, host networking, public admission or auto-install. Exact helper versions and provider source build remain pending host acceptance."
 }

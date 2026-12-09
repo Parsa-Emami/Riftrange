@@ -80,3 +80,10 @@ Updated 2026-10-16. These current web facts come from the committed npm lockfile
 - https://docs.podman.io/en/latest/
 
 Resolve exact pins and licenses at C02; upstream resources are not claimed installed by this document.
+
+## C02 candidate local resources
+
+- Node 24.19.0: MIT and bundled notices; Go 1.27.4: BSD-3-Clause; Podman 6.2.1: Apache-2.0. Exact URLs, source and checksums in toolchain-lock.json.
+- BusyBox 1.37.0-musl candidate external image: GPL-2.0-only plus musl MIT and other components. No image redistribution until complete matching corresponding source and notices are verified. No provider binaries bundled.
+- C01/C02 fixtures are repository-authored Apache-2.0. No external grammar, rule corpus or dataset required.
+- This inventory is not a verified host or complete distribution compliance record.

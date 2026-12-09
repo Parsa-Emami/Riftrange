@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "commit_id": "C02",
+  "planning_template": false,
+  "passed": false,
+  "source_identity": null,
+  "scope": "Candidate resource pins and validation; no host/provider acceptance",
+  "base_commit": "d5395ababbd99f490e72982a499b0af59bd43a6a",
+  "commands": [],
+  "results": [],
+  "observed_limitations": [
+    "Actual Node/Go downloaded archive verification pending.",
+    "Exact local Podman build/rootless provider and image digest inspection pending.",
+    "Matching BusyBox corresponding source and helper inventory pending.",
+    "Existing npm declaration differs from previously observed CI npm version; preserve existing package lock and report mismatch."
+  ],
+  "fixture_license": "Apache-2.0"
+}

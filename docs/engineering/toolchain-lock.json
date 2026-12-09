@@ -1,6 +1,6 @@
 {
   "verified_on": "2026-10-15",
-  "scope": "web foundation only",
+  "scope": "C02 candidate pins; no engine or provider execution certified",
   "runtime": {
     "node": "24.19.0",
     "npm": "11.9.0"
@@ -24,5 +24,117 @@
     "https://playwright.dev/docs/intro"
   ],
   "lockfile": "package-lock.json",
-  "engine_toolchain": "pending project-specific C02 evidence"
+  "engine_toolchain": "1.27.4",
+  "schema_version": 2,
+  "platform": "linux/amd64",
+  "resources": {
+    "node": {
+      "version": "24.19.0",
+      "required": true,
+      "platform": "linux/amd64",
+      "license": "MIT AND bundled third-party notices",
+      "source_url": "https://github.com/nodejs/node/tree/v24.19.0",
+      "license_url": "https://github.com/nodejs/node/blob/v24.19.0/LICENSE",
+      "redistribution": "Retain Node and bundled component notices.",
+      "source_build": "Extract verified source archive; follow BUILDING.md; ./configure && make -j2; prerequisites include supported Python and C/C++ compiler.",
+      "artifacts": [
+        {
+          "filename": "node-v24.19.0-linux-x64.tar.xz",
+          "url": "https://nodejs.org/dist/v24.19.0/node-v24.19.0-linux-x64.tar.xz",
+          "sha256": "14b342e71204f811bde6153be8e04b62aef63c236fef92b55f9c83154b409647",
+          "checksum_source": "https://nodejs.org/dist/v24.19.0/SHASUMS256.txt"
+        },
+        {
+          "filename": "node-v24.19.0.tar.gz",
+          "url": "https://nodejs.org/dist/v24.19.0/node-v24.19.0.tar.gz",
+          "sha256": "16fe258006a6e86844fbe05b3b5e1e5623ca8d3da54e32d98d9e83234bf25b01",
+          "checksum_source": "https://nodejs.org/dist/v24.19.0/SHASUMS256.txt"
+        }
+      ]
+    },
+    "go": {
+      "version": "1.27.4",
+      "required": true,
+      "platform": "linux/amd64",
+      "license": "BSD-3-Clause",
+      "source_url": "https://go.dev/dl/",
+      "license_url": "https://go.googlesource.com/go/+/refs/tags/go1.27.4/LICENSE",
+      "redistribution": "Preserve copyright, conditions and disclaimer; review bundled third-party licenses.",
+      "source_build": "Extract verified source archive; with an upstream-supported bootstrap Go set GOROOT_BOOTSTRAP and run src/make.bash; see https://go.dev/doc/install/source.",
+      "artifacts": [
+        {
+          "filename": "go1.27.4.linux-amd64.tar.gz",
+          "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz",
+          "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+          "checksum_source": "https://go.dev/dl/?mode=json&include=all"
+        },
+        {
+          "filename": "go1.27.4.src.tar.gz",
+          "url": "https://go.dev/dl/go1.27.4.src.tar.gz",
+          "sha256": "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099",
+          "checksum_source": "https://go.dev/dl/?mode=json&include=all"
+        }
+      ]
+    },
+    "podman": {
+      "version": "6.2.1",
+      "required": true,
+      "platform": "linux/amd64",
+      "license": "Apache-2.0",
+      "source_url": "https://github.com/podman-container-tools/podman/tree/3471162efb28760529d852706c493c29245def6d",
+      "license_url": "https://github.com/podman-container-tools/podman/blob/3471162efb28760529d852706c493c29245def6d/LICENSE",
+      "redistribution": "Retain LICENSE/NOTICE and dependency notices; do not bundle provider binaries until complete license inventory.",
+      "source_commit": "3471162efb28760529d852706c493c29245def6d",
+      "source_tree": "54365ca3c1c87a8dab2e0088a11824401a6e3e9a",
+      "release_url": "https://github.com/podman-container-tools/podman/releases/tag/v6.2.1",
+      "source_build": "Fetch the exact source commit, compare Git tree, install upstream build prerequisites and run make podman; configure rootless helpers per https://podman.io/getting-started/installation#building-from-scratch. Exact source build and host provider execution still require evidence.",
+      "artifacts": []
+    },
+    "image": {
+      "version": "1.37.0-musl",
+      "required": true,
+      "platform": "linux/amd64",
+      "license": "GPL-2.0-only AND MIT AND additional bundled licenses",
+      "source_url": "https://github.com/docker-library/busybox",
+      "license_url": "https://github.com/docker-library/docs/blob/master/busybox/README.md#license",
+      "redistribution": "Do not redistribute image until matching complete corresponding source, component licenses and notices are inventoried; use only as externally obtained candidate.",
+      "reference": "docker.io/library/busybox@sha256:dc88b80842580654294472735332ec7c7789a4010ec9a68b69f9b88c19abede6",
+      "sha256": "dc88b80842580654294472735332ec7c7789a4010ec9a68b69f9b88c19abede6",
+      "checksum_source": "https://hub.docker.com/layers/library/busybox/1.37.0-musl/images/sha256-dc88b80842580654294472735332ec7c7789a4010ec9a68b69f9b88c19abede6",
+      "source_build": "Official Docker Library BusyBox source recipe; exact corresponding build revision must be independently matched to this manifest before acceptance.",
+      "artifacts": []
+    }
+  },
+  "npm_policy": {
+    "package_manager": "npm@11.9.0",
+    "lockfile_version": 3,
+    "package_count": 70,
+    "registry": "https://registry.npmjs.org/",
+    "allowed_licenses": [
+      "MIT",
+      "Apache-2.0",
+      "MPL-2.0",
+      "ISC",
+      "BSD-3-Clause"
+    ],
+    "note": "Keep existing lock; npm bundled by Node may differ from declared packageManager. Strict host probe reports exact mismatch, not a silent pass."
+  },
+  "not_applicable": {
+    "grammars": "No external grammar: declarative JSON contracts are repository-owned.",
+    "rules": "No upstream rules corpus; C01 allowlisted synthetic health observation.",
+    "datasets": "No upstream dataset; repository-authored fixtures only."
+  },
+  "optional_resources": [
+    {
+      "id": "report-import",
+      "required": false,
+      "paid_account": false,
+      "reason": "No optional external report-import provider selected."
+    }
+  ],
+  "c01_fixture_hashes": {
+    "tests/fixtures/riftrange/C01/positive.json": "f687bac99630b75851c705db82547a433360495bca354ffa9a324179e2d92e70",
+    "tests/fixtures/riftrange/C01/invalid.json": "8c1ac101855aff499a52107ed38a6505412d7a410ee6e9ca760c8fc8ec0f176a",
+    "tests/fixtures/riftrange/C01/expected.json": "0c92007ca2b632444d28ab8ff0a6d4c2a4271aca2a19a1b92af43b899bcc7520"
+  }
 }

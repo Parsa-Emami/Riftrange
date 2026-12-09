@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "provenance": "Repository-authored synthetic validation descriptions",
+  "positive": "Exact declared lock, three C01 fixture checksums, 70 npm dependencies",
+  "negative": [
+    "floating image",
+    "missing official source/license",
+    "modified artifact bytes",
+    "missing required host tool",
+    "unsupported platform",
+    "optional paid prerequisite"
+  ]
+}

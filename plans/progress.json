@@ -15,10 +15,10 @@
     },
     {
       "id": "C02",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": [],
       "source_identity": null,
-      "notes": ""
+      "notes": "Candidate pins and resource validator implemented; upstream artifact bytes and exact rootless host/build/image provenance acceptance remain open."
     },
     {
       "id": "C03",
