@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "license": "Apache-2.0",
+  "provenance": "Repository-authored expected validator result",
+  "resources": [
+    "node",
+    "go",
+    "podman"
+  ],
+  "image_policy": "not_applicable_until_C09",
+  "expected_host": {
+    "platform": "linux",
+    "architecture": "x64",
+    "uid": "non-root",
+    "podman": "6.2.1",
+    "rootless": true
+  },
+  "not_claimed": [
+    "container execution",
+    "product engine execution",
+    "measured hardware capacity",
+    "production isolation"
+  ]
+}

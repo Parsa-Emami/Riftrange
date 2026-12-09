@@ -15,17 +15,19 @@
     },
     {
       "id": "C02",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C02.json"
+      ],
+      "source_identity": "sha256:5a9161827920cb97cc8bf11c10d99e9bd5fcd77a56321a800f1b02ca58332eaa",
+      "notes": "C02 exact runtime/provider lock, official Node/Go archive checksums, signed Podman 6.2.1 source build, exact Ubuntu helper package versions and non-root Rootless/Netavark probes passed. No image or container execution is required before C09; C03 is the next task."
     },
     {
       "id": "C03",
-      "status": "in_progress",
+      "status": "planned",
       "evidence": [],
       "source_identity": null,
-      "notes": "Web foundation implemented in W01-W05. Remaining domain/runtime acceptance and earlier prerequisite evidence still pending."
+      "notes": "Ready after C02 verification and merge. First engine lifecycle and browser/API slice; no durable lab state or container execution is claimed."
     },
     {
       "id": "C04",

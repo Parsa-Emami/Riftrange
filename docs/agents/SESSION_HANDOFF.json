@@ -1,33 +1,26 @@
 {
   "project": "RiftRange",
   "date": "2026-12-09",
-  "base_commit": "1ad1ca14c3ab7aee0067d9d00f7821d28ce4c1af",
-  "scope": "C01 frozen reference specification verified on implementation candidate",
+  "base_commit": "5df94d5b8c42a82b9b336ee932b04e66682f00ef",
+  "scope": "C02 verified: reproducible toolchain, exact provider provenance and non-root Rootless Podman acceptance",
   "core_tasks_verified": [
-    "C01"
+    "C01",
+    "C02"
   ],
   "commands": [
     "npm run validate:plan",
-    "node scripts/verify-reference.mjs",
-    "npm test",
-    "python3 scripts/plan.py validate",
-    "python3 scripts/validate_repo.py",
-    "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
-    "python3 scripts/verify_ci_source.py",
+    "node scripts/verify-resources.mjs",
+    "node scripts/verify-resources.mjs --verify-downloads DIR",
+    "node scripts/verify-resources.mjs --verify-podman-source DIR",
+    "node scripts/verify-resources.mjs --verify-helper-packages",
+    "node scripts/verify-resources.mjs --probe-host",
     "npm ci --ignore-scripts",
-    "npm run build",
-    "npm run test:browser",
-    "npm run test:clone",
-    "npm run package:web"
+    "npm test"
   ],
-  "validation_results": "docs/evidence/C01.json",
+  "validation_results": "docs/evidence/C02.json",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C02",
+  "next_task": "C03",
   "next_command": "npm run plan -- next",
-  "continuation": "C01 specification proof is recorded in docs/evidence/C01.json. C02 locks official runtime/provider/image versions, digests and licenses. No engine/provider execution claimed. Subsequent metadata-only commit requires its own CI.",
-  "final_source_identity": "sha256:577968217fcf570b942fb0895e8b55fde79ac4717abdf374b532af5a987b8691",
-  "tested_git_sha": "df15185a38f19a5905623e4856f5392cc49784ac",
-  "tested_tree": "e6aedaddb3184bc642a415f18363eb33976750a0",
-  "implementation_commit": "ebbe22363565a091d4c3dd12e0fb1d85637acdbd"
+  "continuation": "C01 and C02 are verified. C02 locks Node 24.19.0/npm 11.17.0, Go 1.27.4, signed Podman 6.2.1 source and exact Ubuntu 26.04 rootless helper packages. C03 is next: implement the first Go engine lifecycle, supervised loopback launch and typed plan-validation flow. Do not claim lab execution, durable storage or container provisioning; those belong to later tasks."
 }

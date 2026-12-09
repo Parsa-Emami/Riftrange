@@ -78,9 +78,73 @@ class CiSourceTest(unittest.TestCase):
             ci_source.verify(self.root)
 
     def test_forged_evidence_identity_is_rejected(self):
-        self.write(ci_source.EVIDENCE, json.dumps({'source_identity': 'sha256:' + '0' * 64}))
+        self.write(ci_source.EVIDENCE, json.dumps({'passed': True, 'source_identity': 'sha256:' + '0' * 64}))
         self.commit('Synthetic forged evidence')
-        with self.assertRaisesRegex(ci_source.IntegrityError, 'historical Git source identity'):
+        with self.assertRaisesRegex(ci_source.IntegrityError, 'Recorded evidence source identity mismatch'):
+            ci_source.verify(self.root)
+
+
+    def test_every_passed_evidence_file_is_bound_to_its_own_historical_tree(self):
+        c02_path = 'docs/evidence/C02.json'
+        tested_commit = self.git('rev-parse', 'HEAD').strip()
+        tested_tree = self.git('rev-parse', 'HEAD^{tree}').strip()
+        identity = ci_source.source_identity(self.index_files())
+        self.write(c02_path, json.dumps({
+            'passed': True,
+            'source_identity': identity,
+            'tested_git_sha': tested_commit,
+            'tested_tree': tested_tree,
+            'scope': 'Synthetic C02 fixture',
+        }))
+        self.commit('Add a second source-bound evidence record')
+        proof = ci_source.verify(self.root)
+        records = {item['path']: item for item in proof['historical_evidence_records']}
+        self.assertEqual(identity, records[c02_path]['source_identity'])
+        self.assertTrue(records[c02_path]['passed'])
+        self.assertEqual(tested_commit, records[c02_path]['commit'])
+
+        self.write(c02_path, json.dumps({'passed': True, 'source_identity': 'sha256:' + '0' * 64}))
+        self.commit('Forge the second evidence identity')
+        with self.assertRaisesRegex(ci_source.IntegrityError, 'Recorded evidence source identity mismatch: ' + c02_path):
+            ci_source.verify(self.root)
+
+    def test_unpassed_evidence_is_not_misrepresented_as_a_verified_proof(self):
+        c02_path = 'docs/evidence/C02.json'
+        self.write(c02_path, json.dumps({'passed': False, 'source_identity': 'sha256:' + '0' * 64}))
+        self.commit('Add an explicitly unpassed evidence record')
+        proof = ci_source.verify(self.root)
+        records = {item['path']: item for item in proof['historical_evidence_records']}
+        self.assertFalse(records[c02_path]['passed'])
+
+
+    def test_passed_evidence_is_bound_to_declared_tested_commit_not_later_evidence_origin(self):
+        tested_commit = self.git('rev-parse', 'HEAD').strip()
+        tested_tree = self.git('rev-parse', 'HEAD^{tree}').strip()
+        identity = ci_source.source_identity(self.index_files())
+        self.write(ci_source.EVIDENCE, json.dumps({
+            'passed': True,
+            'source_identity': identity,
+            'tested_git_sha': tested_commit,
+            'tested_tree': tested_tree,
+        }))
+        self.commit('Record tested commit in evidence')
+        self.write('README.md', (self.root / 'README.md').read_text() + '\nA later documentation-only change.\n')
+        self.commit('Change source after evidence was recorded')
+        proof = ci_source.verify(self.root)
+        self.assertEqual(tested_commit, proof['historical_evidence']['commit'])
+        self.assertEqual(tested_tree, proof['historical_evidence']['tested_tree'])
+
+    def test_passed_evidence_rejects_a_mismatched_tested_tree(self):
+        tested_commit = self.git('rev-parse', 'HEAD').strip()
+        identity = ci_source.source_identity(self.index_files())
+        self.write(ci_source.EVIDENCE, json.dumps({
+            'passed': True,
+            'source_identity': identity,
+            'tested_git_sha': tested_commit,
+            'tested_tree': '0' * 40,
+        }))
+        self.commit('Record a mismatched tested tree')
+        with self.assertRaisesRegex(ci_source.IntegrityError, 'tested_tree does not match'):
             ci_source.verify(self.root)
 
     def test_shallow_history_fails_with_an_actionable_message(self):

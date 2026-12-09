@@ -1,16 +1,18 @@
 {
   "project": "RiftRange",
-  "reviewed_commit": "ebbe22363565a091d4c3dd12e0fb1d85637acdbd",
+  "reviewed_commit": "5df94d5b8c42a82b9b336ee932b04e66682f00ef",
   "readiness": "WEB_FOUNDATION",
   "core_ready": false,
   "implemented": [
     "responsive web shell",
     "roadmap browser",
     "local bounded JSON structure preview",
-    "frozen synthetic reference workflow and independent metadata validator"
+    "frozen synthetic reference workflow and independent metadata validator",
+    "reproducible Node/npm/Go toolchain and official source provenance",
+    "signed Podman 6.2.1 source build and rootless Ubuntu provider acceptance"
   ],
   "engine": "not implemented",
-  "next_task": "C02",
+  "next_task": "C03",
   "next_command": "npm run plan -- next",
   "full_product_endpoint": "C30 locally usable; C40 full published OSS v1"
 }

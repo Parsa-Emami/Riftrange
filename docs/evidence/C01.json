@@ -9,7 +9,7 @@
   "source_identity": "sha256:577968217fcf570b942fb0895e8b55fde79ac4717abdf374b532af5a987b8691",
   "source_identity_method": "scripts/verify_ci_source.py, actual tested PR merge checkout; excludes docs/evidence and SHA256SUMS.txt",
   "implementation_commit": "ebbe22363565a091d4c3dd12e0fb1d85637acdbd",
-  "tested_git_sha": "df15185a38f19a5905623e4856f5392cc49784ac",
+  "tested_git_sha": "ebbe22363565a091d4c3dd12e0fb1d85637acdbd",
   "tested_tree": "e6aedaddb3184bc642a415f18363eb33976750a0",
   "base_commit": "1ad1ca14c3ab7aee0067d9d00f7821d28ce4c1af",
   "environment": {

@@ -1,6 +1,6 @@
 # Third-party inventory
 
-Updated 2026-10-16. These current web facts come from the committed npm lockfile. Complete distributed notices/license texts and SBOM are C31 work; this index is not compliance certification.
+Updated 2026-12-09. The npm inventory below is derived from the committed package lock. Complete distributed notice texts and an SBOM are C31 work; this index is not a compliance certification.
 
 | Resource | Version | Declared license |
 |---|---|---|
@@ -75,8 +75,14 @@ Updated 2026-10-16. These current web facts come from the committed npm lockfile
 | `typescript` | 7.0.2 | Apache-2.0 |
 | `vite` | 8.3.4 | MIT |
 
-## Planned engine resources
+## Locked local resources
 
-- https://docs.podman.io/en/latest/
+- Node.js 24.19.0 and bundled npm 11.17.0: MIT plus the bundled component notices. Exact official archives and checksums are in `docs/engineering/toolchain-lock.json`.
+- Go 1.27.4: BSD-3-Clause. The source and Linux amd64 binary archives are checked against official Go download metadata.
+- Podman 6.2.1: Apache-2.0. The exact upstream source commit/tree is verified and built with the locked Go toolchain; RiftRange does not bundle the provider binary.
+- Rootless provider helpers are host-distribution packages and are not redistributed by RiftRange. The Ubuntu 26.04 CI profile pins `conmon` 2.1.13+ds1-2 (Apache-2.0), `crun` 1.21-1ubuntu3 (GPL-2.0-only), `netavark` 1.16.1-3.1 (Apache-2.0), `aardvark-dns` 1.16.0-3 (Apache-2.0), `passt` 0.0~git20260120.386b5f5-1 (GPL-2.0-only), `fuse-overlayfs` 1.14-1build2 (GPL-2.0-or-later), and `uidmap` 1:4.17.4-2ubuntu3 (BSD-3-Clause with per-file SPDX exceptions). The workflow verifies installed package versions and required helper commands. Other Linux distributions must pass their own compatible-provider acceptance in C09.
+- C01/C02 fixtures are repository-authored Apache-2.0.
 
-Resolve exact pins and licenses at C02; upstream resources are not claimed installed by this document.
+No OCI image is required by C01-C03. C09 introduces the first source-owned, digest-pinned execution image and records its own full license/source evidence. No image is downloaded or redistributed by this phase.
+
+This inventory is not a verified complete distribution compliance record; C31 owns full notices and SBOM.
