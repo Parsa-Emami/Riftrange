@@ -84,7 +84,7 @@
     "Nginx/systemd are supplied templates; live TLS admission and host recovery are W08.",
     "RiskWeft Laravel code is preserved; PHP/Composer and database integration were not executed."
   ],
-  "tested_git_sha": "801d2464050c936799b077b498030b784b830702",
-  "tested_tree": "bfcae8c027dbc61dadc020b0b8ede30c4b40f424",
+  "tested_git_sha": "6907ac846c17200fb23fd4b0df14269c44f814a2",
+  "tested_tree": "00c16ec7711e998eafc60a06efb5a503fa8acd8e",
   "source_identity_method": "SHA-256 of the exact tested_git_sha Git tree; excludes docs/evidence/** and SHA256SUMS.txt."
 }
