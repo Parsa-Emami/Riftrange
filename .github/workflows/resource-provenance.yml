@@ -106,10 +106,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for helper in conmon crun netavark aardvark-dns pasta fuse-overlayfs newuidmap newgidmap; do
+          for package in conmon crun netavark aardvark-dns passt fuse-overlayfs uidmap; do
+            dpkg-query -W -f='${Package} ${Version}\\n' "$package"
+          done
+          for helper in conmon crun pasta fuse-overlayfs newuidmap newgidmap; do
             printf '%s: ' "$helper"
             command -v "$helper"
             "$helper" --version 2>&1 | head -n 2 || true
+          done
+          for helper in netavark aardvark-dns; do
+            dpkg-query -L "$helper" | grep "/$helper$" | head -n 1
           done
       - name: Install locked web dependencies and run metadata regressions
         run: |

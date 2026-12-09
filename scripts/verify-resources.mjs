@@ -184,9 +184,11 @@ export function verifyCIHelperPackages(manifest, {
   for (const item of manifest.provider_helpers.apt_packages) {
     const installed = run('dpkg-query', ['-W', '-f=${Version}', item.package]).trim();
     check(installed === item.version, 'Ubuntu helper package version mismatch: ' + item.package);
+    const installedFiles = run('dpkg-query', ['-L', item.package]).split(/\\r?\\n/);
     for (const command of item.commands) {
-      const path = run('which', [command]).trim();
-      check(path.length > 0, 'Required helper command unavailable: ' + command);
+      const executable = installedFiles.find(path => path.endsWith('/' + command));
+      check(Boolean(executable), 'Required helper file missing from package: ' + command);
+      run('test', ['-x', executable]);
     }
     observed.push({ package: item.package, version: installed, commands: item.commands });
   }
@@ -227,10 +229,12 @@ export function probeHost(manifest, {
   probe('rootless', podman, ['info', '--format', '{{.Host.Security.Rootless}}'], value => value === 'true');
 
   result.observed.provider_helpers = {};
-  for (const command of manifest.provider_helpers.required_commands) {
+  const pathHelpers = manifest.provider_helpers.required_commands.filter(command => !['netavark', 'aardvark-dns'].includes(command));
+  for (const command of pathHelpers) {
     probe('helper:' + command, 'which', [command], value => value.length > 0);
     if (result.observed['helper:' + command]) result.observed.provider_helpers[command] = result.observed['helper:' + command];
   }
+  probe('network_backend', podman, ['info', '--format', '{{.Host.NetworkBackend}}'], value => value === 'netavark');
 
   result.passed = result.blockers.length === 0;
   return result;

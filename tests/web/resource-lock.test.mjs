@@ -79,18 +79,22 @@ test('C02 rejects artifact checksum mismatch using actual bytes', async t => {
 test('C02 verifies exact Ubuntu helper package versions and command ownership', () => {
   const result = verifyCIHelperPackages(manifest, {
     run: (command, args) => {
-      if (command === 'dpkg-query') {
+      if (command === 'dpkg-query' && args[0] === '-W') {
         const item = manifest.provider_helpers.apt_packages.find(value => value.package === args[2]);
         return item.version;
       }
-      if (command === 'which') return '/usr/bin/' + args[0];
+      if (command === 'dpkg-query' && args[0] === '-L') {
+        const item = manifest.provider_helpers.apt_packages.find(value => value.package === args[1]);
+        return item.commands.map(commandName => '/usr/libexec/podman/' + commandName).join('\\n');
+      }
+      if (command === 'test' && args[0] === '-x') return '';
       throw new Error('unexpected helper probe');
     }
   });
   assert.equal(result.packages.length, 7);
   assert.equal(result.profile, manifest.provider_helpers.ci_profile);
   assert.throws(() => verifyCIHelperPackages(manifest, {
-    run: (command, args) => command === 'dpkg-query' ? '0.0.0' : '/usr/bin/' + args[0]
+    run: (command, args) => command === 'dpkg-query' && args[0] === '-W' ? '0.0.0' : command === 'dpkg-query' && args[0] === '-L' ? '/usr/bin/' + manifest.provider_helpers.apt_packages.find(item => item.package === args[1]).commands[0] : ''
   }), /package version mismatch/);
 });
 
@@ -102,7 +106,7 @@ test('C02 rejects a missing provider, helper or non-root platform', () => {
     run: () => { throw Object.assign(new Error('not found'), { code: 'ENOENT' }); }
   });
   assert.equal(report.passed, false);
-  assert.equal(report.blockers.length, 13);
+  assert.equal(report.blockers.length, 11);
   assert.equal(probeHost(manifest, { platform: 'win32', arch: 'x64', uid: 1000 }).passed, false);
   assert.ok(probeHost(manifest, { platform: 'linux', arch: 'x64', uid: 0 }).blockers.includes('Rootless provider probe must run as a non-root user'));
 });
@@ -117,7 +121,8 @@ test('C02 accepts only the exact non-root runtime and required rootless helper i
       if (command === 'npm') return '11.17.0';
       if (command === 'go') return 'go version go1.27.4 linux/amd64';
       if (command === 'podman' && args[0] === '--version') return 'podman version 6.2.1';
-      if (command === 'podman' && args[0] === 'info') return 'true';
+      if (command === 'podman' && args[0] === 'info' && args[2] === '{{.Host.Security.Rootless}}') return 'true';
+      if (command === 'podman' && args[0] === 'info' && args[2] === '{{.Host.NetworkBackend}}') return 'netavark';
       if (command === 'which') return '/usr/bin/' + args[0];
       throw new Error('unexpected probe');
     }
