@@ -41,9 +41,11 @@ jobs:
           if ! grep -q "^\${runner_user}:" /etc/subgid; then
             printf '%s:100000:65536\\n' "$runner_user" | sudo tee -a /etc/subgid >/dev/null
           fi
-          mkdir -p "$RUNNER_TEMP/xdg-runtime"
-          chmod 700 "$RUNNER_TEMP/xdg-runtime"
-          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg-runtime" >> "$GITHUB_ENV"
+          runtime_dir="/run/user/$(id -u)"
+          sudo mkdir -p "$runtime_dir"
+          sudo chown "$(id -u):$(id -g)" "$runtime_dir"
+          chmod 700 "$runtime_dir"
+          echo "XDG_RUNTIME_DIR=$runtime_dir" >> "$GITHUB_ENV"
       - name: Verify exact Ubuntu helper package versions
         run: node scripts/verify-resources.mjs --verify-helper-packages
       - name: Download versioned upstream archives
