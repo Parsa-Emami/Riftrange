@@ -35,11 +35,11 @@ jobs:
             fuse-overlayfs=1.14-1build2 \
             uidmap=1:4.17.4-2ubuntu3
           runner_user="$(id -un)"
-          if ! grep -q "^\${runner_user}:" /etc/subuid; then
-            printf '%s:100000:65536\\n' "$runner_user" | sudo tee -a /etc/subuid >/dev/null
+          if ! grep -q "^${runner_user}:" /etc/subuid; then
+            echo "${runner_user}:100000:65536" | sudo tee -a /etc/subuid >/dev/null
           fi
-          if ! grep -q "^\${runner_user}:" /etc/subgid; then
-            printf '%s:100000:65536\\n' "$runner_user" | sudo tee -a /etc/subgid >/dev/null
+          if ! grep -q "^${runner_user}:" /etc/subgid; then
+            echo "${runner_user}:100000:65536" | sudo tee -a /etc/subgid >/dev/null
           fi
           runtime_dir="/run/user/$(id -u)"
           sudo mkdir -p "$runtime_dir"
