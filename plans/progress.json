@@ -15,10 +15,12 @@
     },
     {
       "id": "C02",
-      "status": "in_progress",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Candidate pins and resource validator implemented; upstream artifact bytes and exact rootless host/build/image provenance acceptance remain open."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/C02.json"
+      ],
+      "source_identity": "sha256:f8a7c4516669a94cb3f58fea47f10106624ce5915a4f05be8081196c0be9b981",
+      "notes": "Metadata implementation and all 16 new regression tests passed; required upstream archive, source build, rootless provider/image and exact npm host acceptance not proven. Do not advance C03."
     },
     {
       "id": "C03",
