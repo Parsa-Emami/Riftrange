@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "invalid-plan",
+  "ttl_seconds": 1,
+  "nodes": [],
+  "network_policy": {
+    "default_egress": "deny",
+    "allowed_destinations": []
+  },
+  "capabilities": []
+}

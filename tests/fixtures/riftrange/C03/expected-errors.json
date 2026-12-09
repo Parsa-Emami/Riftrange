@@ -1,0 +1,6 @@
+{
+  "negative-unknown-capability.json": "REJECT_CAPABILITY",
+  "negative-host-mount.json": "REJECT_HOST_MOUNT",
+  "negative-egress.json": "REJECT_EGRESS",
+  "negative-malformed.json": "INVALID_PLAN"
+}

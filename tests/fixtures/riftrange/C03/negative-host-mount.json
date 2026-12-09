@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "reference-health-check",
+  "ttl_seconds": 300,
+  "nodes": [
+    {
+      "id": "observer-1",
+      "role": "observer"
+    }
+  ],
+  "network_policy": {
+    "default_egress": "deny",
+    "allowed_destinations": []
+  },
+  "capabilities": [
+    "health.observe"
+  ],
+  "host_mounts": [
+    "/etc"
+  ]
+}
