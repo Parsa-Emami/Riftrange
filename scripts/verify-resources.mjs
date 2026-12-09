@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from 'node:util';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const ids = ['node', 'go', 'podman'];
 const helperCommands = ['conmon', 'crun', 'netavark', 'aardvark-dns', 'pasta', 'fuse-overlayfs', 'newuidmap', 'newgidmap'];
+const helperPackages = ['aardvark-dns', 'conmon', 'crun', 'fuse-overlayfs', 'netavark', 'passt', 'uidmap'];
 const sha = /^[a-f0-9]{64}$/;
 const gitSha = /^[a-f0-9]{40}$/;
 const version = /^\d+\.\d+\.\d+$/;
@@ -103,8 +104,13 @@ export function validateResources(manifest, packageJson, lock, nvm) {
     isDeepStrictEqual(manifest.provider_helpers.required_commands, helperCommands) &&
     manifest.provider_helpers.bundled === false &&
     manifest.provider_helpers.acceptance_task === 'C09' &&
-    text(manifest.provider_helpers.source) && text(manifest.provider_helpers.version_policy),
-  'Missing host-managed provider helper policy');
+    manifest.provider_helpers.ci_profile === 'Ubuntu 26.04 amd64; package versions are pinned to the official Ubuntu archive and checked with dpkg-query.' &&
+    isDeepStrictEqual(manifest.provider_helpers.apt_packages.map(item => item.package).sort(), helperPackages) &&
+    manifest.provider_helpers.apt_packages.every(item => text(item.version) && text(item.license) &&
+      Array.isArray(item.commands) && item.commands.length > 0 &&
+      official(item.source_url, ['github.com', 'passt.top']) &&
+      official(item.license_url, ['github.com', 'passt.top'])),
+    'Missing host-managed provider helper policy or exact CI package provenance');
 
   check(['images', 'grammars', 'rules', 'datasets'].every(key => text(manifest.not_applicable?.[key])),
     'Missing not-applicable justification');
@@ -168,6 +174,23 @@ export async function verifyPodmanSource(manifest, directory, {
   'Podman source commit is not the expected GitHub-verified commit');
 
   return { version: expected.version, commit, tree, tag, signature_verified: true };
+}
+
+
+export function verifyCIHelperPackages(manifest, {
+  run = (command, args) => execFileSync(command, args, { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] })
+} = {}) {
+  const observed = [];
+  for (const item of manifest.provider_helpers.apt_packages) {
+    const installed = run('dpkg-query', ['-W', '-f=${Version}', item.package]).trim();
+    check(installed === item.version, 'Ubuntu helper package version mismatch: ' + item.package);
+    for (const command of item.commands) {
+      const path = run('which', [command]).trim();
+      check(path.length > 0, 'Required helper command unavailable: ' + command);
+    }
+    observed.push({ package: item.package, version: installed, commands: item.commands });
+  }
+  return { profile: manifest.provider_helpers.ci_profile, packages: observed };
 }
 
 export function probeHost(manifest, {
@@ -253,8 +276,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(JSON.stringify(await verifyDownloads(manifest, resolve(args[1]))));
     } else if (args.length === 2 && args[0] === '--verify-podman-source') {
       console.log(JSON.stringify(await verifyPodmanSource(manifest, resolve(args[1]))));
+    } else if (args.length === 1 && args[0] === '--verify-helper-packages') {
+      console.log(JSON.stringify(verifyCIHelperPackages(manifest)));
     } else {
-      throw new Error('Usage: node scripts/verify-resources.mjs [--probe-host | --verify-downloads DIR | --verify-podman-source DIR]');
+      throw new Error('Usage: node scripts/verify-resources.mjs [--probe-host | --verify-downloads DIR | --verify-podman-source DIR | --verify-helper-packages]');
     }
   } catch (error) {
     console.error('RESOURCE VALIDATION FAILED: ' + error.message);

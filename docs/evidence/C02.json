@@ -18,6 +18,7 @@
     "Exact npm 11.17.0 probe from the official Node distribution",
     "GitHub-verified Podman v6.2.1 source commit and tree",
     "Podman 6.2.1 source build using Go 1.27.4",
+    "Exact Ubuntu 26.04 conmon/crun/netavark/aardvark/passt/fuse-overlayfs/uidmap package versions and non-root subordinate UID/GID setup",
     "Non-root rootless Podman capability and required helper presence",
     "C02 metadata positive and negative regressions",
     "No external image required until C09"

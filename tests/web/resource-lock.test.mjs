@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  validateResources, verifyMetadata, verifyArtifact, probeHost, verifyPodmanSource
+  validateResources, verifyMetadata, verifyArtifact, probeHost, verifyPodmanSource, verifyCIHelperPackages
 } from '../../scripts/verify-resources.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -35,6 +35,8 @@ for (const [name, mutate, pattern] of [
   ['missing Podman source', value => delete value.resources.podman.source_commit, /Podman source/],
   ['mutable Podman source', value => { value.resources.podman.source_commit = 'main'; }, /Podman source/],
   ['missing provider helper', value => { value.provider_helpers.required_commands.pop(); }, /helper policy/],
+  ['missing pinned CI package', value => { value.provider_helpers.apt_packages.pop(); }, /helper policy/],
+  ['unversioned CI package', value => { value.provider_helpers.apt_packages[0].version = 'latest'; }, /helper policy/],
   ['missing official source', value => delete value.resources.go.source_url, /source\/license/],
   ['missing license', value => delete value.resources.podman.license, /source\/license/],
   ['invalid version', value => { value.resources.go.version = 'latest'; }, /version/],
@@ -71,6 +73,25 @@ test('C02 rejects artifact checksum mismatch using actual bytes', async t => {
   await verifyArtifact(path, digest);
   await writeFile(path, 'modified');
   await assert.rejects(verifyArtifact(path, digest), /checksum mismatch/);
+});
+
+
+test('C02 verifies exact Ubuntu helper package versions and command ownership', () => {
+  const result = verifyCIHelperPackages(manifest, {
+    run: (command, args) => {
+      if (command === 'dpkg-query') {
+        const item = manifest.provider_helpers.apt_packages.find(value => value.package === args[2]);
+        return item.version;
+      }
+      if (command === 'which') return '/usr/bin/' + args[0];
+      throw new Error('unexpected helper probe');
+    }
+  });
+  assert.equal(result.packages.length, 7);
+  assert.equal(result.profile, manifest.provider_helpers.ci_profile);
+  assert.throws(() => verifyCIHelperPackages(manifest, {
+    run: (command, args) => command === 'dpkg-query' ? '0.0.0' : '/usr/bin/' + args[0]
+  }), /package version mismatch/);
 });
 
 test('C02 rejects a missing provider, helper or non-root platform', () => {

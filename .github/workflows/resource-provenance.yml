@@ -23,6 +23,29 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libgpgme-dev libseccomp-dev libsystemd-dev libassuan-dev libgpg-error-dev
+      - name: Install exact Ubuntu rootless provider helpers
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y \
+            conmon=2.1.13+ds1-2 \
+            crun=1.21-1ubuntu3 \
+            netavark=1.16.1-3.1 \
+            aardvark-dns=1.16.0-3 \
+            passt=0.0~git20260120.386b5f5-1 \
+            fuse-overlayfs=1.14-1build2 \
+            uidmap=1:4.17.4-2ubuntu3
+          runner_user="$(id -un)"
+          if ! grep -q "^\${runner_user}:" /etc/subuid; then
+            printf '%s:100000:65536\\n' "$runner_user" | sudo tee -a /etc/subuid >/dev/null
+          fi
+          if ! grep -q "^\${runner_user}:" /etc/subgid; then
+            printf '%s:100000:65536\\n' "$runner_user" | sudo tee -a /etc/subgid >/dev/null
+          fi
+          mkdir -p "$RUNNER_TEMP/xdg-runtime"
+          chmod 700 "$RUNNER_TEMP/xdg-runtime"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg-runtime" >> "$GITHUB_ENV"
+      - name: Verify exact Ubuntu helper package versions
+        run: node scripts/verify-resources.mjs --verify-helper-packages
       - name: Download versioned upstream archives
         shell: bash
         run: |
