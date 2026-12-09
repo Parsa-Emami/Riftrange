@@ -1,0 +1,48 @@
+name: C02 resource provenance
+on:
+  pull_request:
+    paths:
+      - 'docs/engineering/toolchain-lock.json'
+      - 'scripts/verify-resources.mjs'
+      - '.github/workflows/resource-provenance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - name: Verify resource metadata
+        run: node scripts/verify-resources.mjs
+      - name: Download versioned upstream archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/riftrange-resources"
+          cd "$RUNNER_TEMP/riftrange-resources"
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --output node-v24.19.0-linux-x64.tar.xz https://nodejs.org/dist/v24.19.0/node-v24.19.0-linux-x64.tar.xz
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --output node-v24.19.0.tar.gz https://nodejs.org/dist/v24.19.0/node-v24.19.0.tar.gz
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --output go1.27.4.linux-amd64.tar.gz https://go.dev/dl/go1.27.4.linux-amd64.tar.gz
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --output go1.27.4.src.tar.gz https://go.dev/dl/go1.27.4.src.tar.gz
+      - name: Compare downloaded bytes with locked and published upstream checksums
+        run: node scripts/verify-resources.mjs --verify-downloads "$RUNNER_TEMP/riftrange-resources"
+      - name: Probe verified compiler and runtime binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/riftrange-resources"
+          tar -xf node-v24.19.0-linux-x64.tar.xz
+          tar -xzf go1.27.4.linux-amd64.tar.gz
+          test "$(node-v24.19.0-linux-x64/bin/node --version)" = 'v24.19.0'
+          test "$(GOTOOLCHAIN=local go/bin/go version)" = 'go version go1.27.4 linux/amd64'
+          node-v24.19.0-linux-x64/bin/node --version
+          GOTOOLCHAIN=local go/bin/go version
+      - name: Probe required host without installing or provisioning
+        run: node scripts/verify-resources.mjs --probe-host
