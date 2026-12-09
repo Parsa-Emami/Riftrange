@@ -8,7 +8,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const ids = ['node', 'go', 'podman'];
-const helperCommands = ['conmon', 'crun', 'netavark', 'aardvark-dns', 'pasta', 'fuse-overlayfs', 'newuidmap', 'newgidmap'];
+const helperCommands = ['conmon', 'crun', 'pasta', 'fuse-overlayfs', 'newuidmap', 'newgidmap'];
 const helperPackages = ['aardvark-dns', 'conmon', 'crun', 'fuse-overlayfs', 'netavark', 'passt', 'uidmap'];
 const sha = /^[a-f0-9]{64}$/;
 const gitSha = /^[a-f0-9]{40}$/;
@@ -106,8 +106,9 @@ export function validateResources(manifest, packageJson, lock, nvm) {
     manifest.provider_helpers.acceptance_task === 'C09' &&
     manifest.provider_helpers.ci_profile === 'Ubuntu 26.04 amd64; package versions are pinned to the official Ubuntu archive and checked with dpkg-query.' &&
     isDeepStrictEqual(manifest.provider_helpers.apt_packages.map(item => item.package).sort(), helperPackages) &&
-    manifest.provider_helpers.apt_packages.every(item => text(item.version) && text(item.license) &&
-      Array.isArray(item.commands) && item.commands.length > 0 &&
+    manifest.provider_helpers.apt_packages.every(item => /^[0-9][A-Za-z0-9.+:~_-]*$/.test(item.version) && text(item.license) &&
+      Array.isArray(item.commands) &&
+      (item.commands.length > 0 || ['netavark', 'aardvark-dns'].includes(item.package)) &&
       official(item.source_url, ['github.com', 'passt.top']) &&
       official(item.license_url, ['github.com', 'passt.top'])),
     'Missing host-managed provider helper policy or exact CI package provenance');
@@ -229,7 +230,7 @@ export function probeHost(manifest, {
   probe('rootless', podman, ['info', '--format', '{{.Host.Security.Rootless}}'], value => value === 'true');
 
   result.observed.provider_helpers = {};
-  const pathHelpers = manifest.provider_helpers.required_commands.filter(command => !['netavark', 'aardvark-dns'].includes(command));
+  const pathHelpers = manifest.provider_helpers.required_commands;
   for (const command of pathHelpers) {
     probe('helper:' + command, 'which', [command], value => value.length > 0);
     if (result.observed['helper:' + command]) result.observed.provider_helpers[command] = result.observed['helper:' + command];

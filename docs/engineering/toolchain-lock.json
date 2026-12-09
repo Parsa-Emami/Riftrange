@@ -97,8 +97,6 @@
     "required_commands": [
       "conmon",
       "crun",
-      "netavark",
-      "aardvark-dns",
       "pasta",
       "fuse-overlayfs",
       "newuidmap",
@@ -110,9 +108,7 @@
       {
         "package": "aardvark-dns",
         "version": "1.16.0-3",
-        "commands": [
-          "aardvark-dns"
-        ],
+        "commands": [],
         "license": "Apache-2.0",
         "source_url": "https://github.com/containers/aardvark-dns",
         "license_url": "https://github.com/containers/aardvark-dns/blob/main/LICENSE"
@@ -150,9 +146,7 @@
       {
         "package": "netavark",
         "version": "1.16.1-3.1",
-        "commands": [
-          "netavark"
-        ],
+        "commands": [],
         "license": "Apache-2.0",
         "source_url": "https://github.com/containers/netavark",
         "license_url": "https://github.com/containers/netavark/blob/main/LICENSE"
