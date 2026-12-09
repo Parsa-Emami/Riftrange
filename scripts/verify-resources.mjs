@@ -46,7 +46,7 @@ export function validateResources(manifest, packageJson, lock, nvm) {
   for (const id of ids) {
     const resource = manifest.resources[id];
     check(resource.required === true && resource.platform === manifest.platform && version.test(resource.version), 'Missing exact required version/platform: ' + id);
-    check(text(resource.license) && text(resource.redistribution) && official(resource.license_url, ['github.com']) && official(resource.source_url, ['github.com', 'go.googlesource.com']), 'Missing official source/license evidence: ' + id);
+    check(text(resource.license) && text(resource.redistribution) && official(resource.license_url, ['github.com', 'go.googlesource.com']) && official(resource.source_url, ['github.com', 'go.googlesource.com']), 'Missing official source/license evidence: ' + id);
     check(text(resource.source_build), 'Missing source-build instructions: ' + id);
     check(Array.isArray(resource.artifacts), 'Missing artifact inventory: ' + id);
     if (id === 'node' || id === 'go') {

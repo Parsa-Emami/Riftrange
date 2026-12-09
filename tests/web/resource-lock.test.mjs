@@ -108,9 +108,10 @@ test('C02 accepts only the exact non-root runtime and required rootless helper i
 
 test('C02 verifies Podman source commit, tree, tag and GitHub signature metadata', async () => {
   const run = (command, args) => {
-    if (args[0] === '-C' && args[2] === 'HEAD') return manifest.resources.podman.source_commit;
-    if (args[0] === '-C' && args[2] === 'HEAD^{tree}') return manifest.resources.podman.source_tree;
-    if (args[0] === '-C' && args[2] === '--exact-match') return 'v6.2.1';
+    if (command !== 'git' || args[0] !== '-C') throw new Error('unexpected git probe');
+    if (args[2] === 'rev-parse' && args[3] === 'HEAD') return manifest.resources.podman.source_commit;
+    if (args[2] === 'rev-parse' && args[3] === 'HEAD^{tree}') return manifest.resources.podman.source_tree;
+    if (args[2] === 'describe' && args[3] === '--exact-match' && args[4] === '--tags') return 'v6.2.1';
     throw new Error('unexpected git probe');
   };
   const fetchImpl = async () => ({
