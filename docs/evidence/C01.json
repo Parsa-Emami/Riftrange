@@ -1,14 +1,123 @@
 {
+  "schema_version": 1,
+  "project": "RiftRange",
+  "date": "2026-12-09",
   "planning_template": false,
   "commit_id": "C01",
-  "source_identity": null,
-  "passed": false,
-  "scope": "Synthetic reference specification only",
-  "commands": [],
-  "results": [],
-  "observed_limitations": [
-    "Local clone unavailable (DNS failure); CI acceptance not yet observed.",
-    "Engine and Podman not executed; C01 does not certify runtime."
+  "passed": true,
+  "scope": "Frozen synthetic reference workflow and metadata validation only; no domain execution or isolation proof",
+  "source_identity": "sha256:577968217fcf570b942fb0895e8b55fde79ac4717abdf374b532af5a987b8691",
+  "source_identity_method": "scripts/verify_ci_source.py, actual tested PR merge checkout; excludes docs/evidence and SHA256SUMS.txt",
+  "implementation_commit": "ebbe22363565a091d4c3dd12e0fb1d85637acdbd",
+  "tested_git_sha": "df15185a38f19a5905623e4856f5392cc49784ac",
+  "tested_tree": "e6aedaddb3184bc642a415f18363eb33976750a0",
+  "base_commit": "1ad1ca14c3ab7aee0067d9d00f7821d28ce4c1af",
+  "environment": {
+    "os": "GitHub Actions ubuntu-latest Linux runner",
+    "toolchain": {
+      "node": "v24.19.0",
+      "npm": "11.17.0"
+    },
+    "provider": "Not applicable: no provider execution in C01",
+    "hardware": "Runner capacity not measured; engine sizing deferred to C28"
+  },
+  "fixture_license": "Apache-2.0",
+  "fixture_sha256": {
+    "tests/fixtures/riftrange/C01/positive.json": "f687bac99630b75851c705db82547a433360495bca354ffa9a324179e2d92e70",
+    "tests/fixtures/riftrange/C01/invalid.json": "8c1ac101855aff499a52107ed38a6505412d7a410ee6e9ca760c8fc8ec0f176a",
+    "tests/fixtures/riftrange/C01/expected.json": "0c92007ca2b632444d28ab8ff0a6d4c2a4271aca2a19a1b92af43b899bcc7520"
+  },
+  "commands": [
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "Validated 40 detailed tasks, resources, references and progress; no runtime capability inferred.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    },
+    {
+      "command": "node scripts/verify-reference.mjs",
+      "exit_code": 0,
+      "output": "Executed as subprocess by C01 regression; exit 0 and exact JSON equality with direct validator result.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "output": "23 tests passed, 0 failed; all 17 C01 regressions passed.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    },
+    {
+      "command": "python3 scripts/plan.py validate",
+      "exit_code": 0,
+      "output": "Planning consistency job succeeded.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099463"
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "VALIDATION PASSED",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099213"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
+      "exit_code": 0,
+      "output": "6 tests passed.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099213"
+    },
+    {
+      "command": "python3 scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "Exact checkout and historical records verified; source digest matches recorded tested tree.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099213"
+    },
+    {
+      "command": "npm ci --ignore-scripts",
+      "exit_code": 0,
+      "output": "CI step succeeded.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "output": "CI step succeeded.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    },
+    {
+      "command": "npm run test:browser",
+      "exit_code": 0,
+      "output": "2 passed.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "Real Git clone, setup, web startup passed; coreReady=false.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    },
+    {
+      "command": "npm run package:web",
+      "exit_code": 0,
+      "output": "CI step succeeded.",
+      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48236099217"
+    }
   ],
-  "fixture_license": "Apache-2.0"
+  "results": [
+    {
+      "reference_steps": 10,
+      "negative_domain_descriptions": 7,
+      "metadata_regressions_passed": 17,
+      "total_node_tests_passed": 23,
+      "browser_tests_passed": 2,
+      "source_integrity_regressions_passed": 6,
+      "engine_executed": false,
+      "core_ready": false
+    }
+  ],
+  "observed_limitations": [
+    "Local direct clone failed DNS; actual CI executed on GitHub.",
+    "No actual provider, engine, restart/restore or isolation test; these are later tasks.",
+    "This evidence records the implementation candidate, not a claim that subsequent metadata-only commit has already passed CI."
+  ],
+  "rollback_or_recovery_observation": "Specification rollback by reverting isolated commits; no runtime data written.",
+  "protected_paths_changed": []
 }
