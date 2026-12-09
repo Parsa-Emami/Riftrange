@@ -80,7 +80,7 @@ class CiSourceTest(unittest.TestCase):
     def test_forged_evidence_identity_is_rejected(self):
         self.write(ci_source.EVIDENCE, json.dumps({'passed': True, 'source_identity': 'sha256:' + '0' * 64}))
         self.commit('Synthetic forged evidence')
-        with self.assertRaisesRegex(ci_source.IntegrityError, 'historical Git source identity'):
+        with self.assertRaisesRegex(ci_source.IntegrityError, 'tested Git source identity'):
             ci_source.verify(self.root)
 
 
@@ -97,7 +97,7 @@ class CiSourceTest(unittest.TestCase):
 
         self.write(c02_path, json.dumps({'passed': True, 'source_identity': 'sha256:' + '0' * 64}))
         self.commit('Forge the second evidence identity')
-        with self.assertRaisesRegex(ci_source.IntegrityError, 'historical Git source identity: ' + c02_path):
+        with self.assertRaisesRegex(ci_source.IntegrityError, 'tested Git source identity: ' + c02_path):
             ci_source.verify(self.root)
 
     def test_unpassed_evidence_is_not_misrepresented_as_a_verified_proof(self):
@@ -120,7 +120,7 @@ class CiSourceTest(unittest.TestCase):
             'tested_tree': tested_tree,
         }))
         self.commit('Record tested commit in evidence')
-        self.write('README.md', self.read('README.md') + '\nA later documentation-only change.\n')
+        self.write('README.md', (self.root / 'README.md').read_text() + '\nA later documentation-only change.\n')
         self.commit('Change source after evidence was recorded')
         proof = ci_source.verify(self.root)
         self.assertEqual(tested_commit, proof['historical_evidence']['commit'])
