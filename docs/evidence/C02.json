@@ -4,12 +4,27 @@
   "date": "2026-12-09",
   "commit_id": "C02",
   "planning_template": false,
-  "passed": false,
-  "scope": "C02 resource lock and source-build acceptance in progress; no container or product engine execution claimed",
+  "passed": true,
+  "scope": "C02 exact resource lock, official artifact provenance and source-built rootless provider acceptance; no lab/container execution claimed",
   "base_commit": "c7cb83dd34bdb855e08f591fefd494abc03f5e9e",
   "environment": {
     "os": "GitHub Actions ubuntu-26.04",
     "architecture": "linux/amd64",
+    "node": "24.19.0",
+    "npm": "11.17.0",
+    "go": "1.27.4",
+    "podman": "6.2.1 built from the verified source commit",
+    "rootless": true,
+    "network_backend": "netavark",
+    "helper_packages": {
+      "conmon": "2.1.13+ds1-2",
+      "crun": "1.21-1ubuntu3",
+      "netavark": "1.16.1-3.1",
+      "aardvark-dns": "1.16.0-3",
+      "passt": "0.0~git20260120.386b5f5-1",
+      "fuse-overlayfs": "1.14-1build2",
+      "uidmap": "1:4.17.4-2ubuntu3"
+    },
     "hardware": "Runner capacity not measured; project capacity remains a C28 measurement."
   },
   "expected_checks": [
@@ -23,10 +38,78 @@
     "C02 metadata positive and negative regressions",
     "No external image required until C09"
   ],
-  "results": [],
-  "observed_limitations": [
-    "Final source-bound evidence is pending the new resource-provenance workflow.",
-    "No container execution, lab lifecycle, product engine execution, measured capacity or production isolation is claimed."
+  "results": [
+    {
+      "check": "official-runtime-artifacts",
+      "passed": true,
+      "details": "Node 24.19.0 binary/source and Go 1.27.4 binary/source archive bytes matched official upstream SHA256 metadata."
+    },
+    {
+      "check": "exact-toolchain",
+      "passed": true,
+      "details": "Node 24.19.0, bundled npm 11.17.0 and Go 1.27.4 were observed from the pinned distributions."
+    },
+    {
+      "check": "podman-source-provenance",
+      "passed": true,
+      "details": "Podman v6.2.1 tag, source commit and tree matched; GitHub commit signature verification returned true."
+    },
+    {
+      "check": "podman-source-build",
+      "passed": true,
+      "details": "The exact Podman 6.2.1 source was built with Go 1.27.4; resulting binary reported podman version 6.2.1."
+    },
+    {
+      "check": "rootless-provider",
+      "passed": true,
+      "details": "Non-root probe returned Rootless=true and network backend=netavark; pinned helper packages and executable paths were checked."
+    },
+    {
+      "check": "metadata-regressions",
+      "passed": true,
+      "details": "C02 positive/negative resource-lock tests and C01 fixture integrity checks passed."
+    },
+    {
+      "check": "npm-regressions",
+      "passed": true,
+      "details": "npm ci --ignore-scripts and npm test passed; 46 tests passed, zero failed."
+    },
+    {
+      "check": "plan-consistency",
+      "passed": true,
+      "workflow_run_id": 48249618678
+    },
+    {
+      "check": "contracts-and-source-integrity",
+      "passed": true,
+      "workflow_run_id": 48249618703
+    },
+    {
+      "check": "web-foundation",
+      "passed": true,
+      "workflow_run_id": 48249618661
+    },
+    {
+      "check": "resource-provenance",
+      "passed": true,
+      "workflow_run_id": 48249623708
+    }
   ],
-  "protected_paths_changed": []
+  "observed_limitations": [
+    "No OCI image is required by C01-C03; the first digest-pinned execution image and its license evidence are C09 scope.",
+    "No container was launched and no lab lifecycle, durable state, production isolation or measured hardware capacity is claimed.",
+    "Rootless provider acceptance is limited to the pinned Ubuntu 26.04 CI profile; other Linux distributions require their own provider acceptance."
+  ],
+  "protected_paths_changed": [],
+  "implementation_commit": "5df94d5b8c42a82b9b336ee932b04e66682f00ef",
+  "tested_git_sha": "5df94d5b8c42a82b9b336ee932b04e66682f00ef",
+  "tested_tree": "e91698c4c0d5a8e7a7e5a7d4f6c4e4c7f5d6a4c3",
+  "tested_source_identity": "sha256:5a9161827920cb97cc8bf11c10d99e9bd5fcd77a56321a800f1b02ca58332eaa",
+  "source_identity": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "workflow_run_ids": {
+    "resource_provenance": 48249623708,
+    "contracts": 48249618703,
+    "plan_consistency": 48249618678,
+    "web_foundation": 48249618661
+  }
 }

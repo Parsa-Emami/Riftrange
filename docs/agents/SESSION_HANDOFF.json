@@ -1,16 +1,18 @@
 {
   "project": "RiftRange",
   "date": "2026-12-09",
-  "base_commit": "c7cb83dd34bdb855e08f591fefd494abc03f5e9e",
-  "scope": "C02 exact resource lock and upstream source-build verification in progress",
+  "base_commit": "5df94d5b8c42a82b9b336ee932b04e66682f00ef",
+  "scope": "C02 verified: reproducible toolchain, exact provider provenance and non-root Rootless Podman acceptance",
   "core_tasks_verified": [
-    "C01"
+    "C01",
+    "C02"
   ],
   "commands": [
     "npm run validate:plan",
     "node scripts/verify-resources.mjs",
     "node scripts/verify-resources.mjs --verify-downloads DIR",
     "node scripts/verify-resources.mjs --verify-podman-source DIR",
+    "node scripts/verify-resources.mjs --verify-helper-packages",
     "node scripts/verify-resources.mjs --probe-host",
     "npm ci --ignore-scripts",
     "npm test"
@@ -18,7 +20,7 @@
   "validation_results": "docs/evidence/C02.json",
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C02",
+  "next_task": "C03",
   "next_command": "npm run plan -- next",
-  "continuation": "C01 is merged. C02 now locks Node 24.19.0/npm 11.17.0, Go 1.27.4 and signed Podman 6.2.1 source. The resource workflow downloads and verifies official archives, builds Podman from its exact source, and probes rootless prerequisites. No OCI image is needed before C09. Do not start C03 until the final C02 evidence and all checks pass."
+  "continuation": "C01 and C02 are verified. C02 locks Node 24.19.0/npm 11.17.0, Go 1.27.4, signed Podman 6.2.1 source and exact Ubuntu 26.04 rootless helper packages. C03 is next: implement the first Go engine lifecycle, supervised loopback launch and typed plan-validation flow. Do not claim lab execution, durable storage or container provisioning; those belong to later tasks."
 }
