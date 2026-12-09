@@ -83,6 +83,31 @@ class CiSourceTest(unittest.TestCase):
         with self.assertRaisesRegex(ci_source.IntegrityError, 'historical Git source identity'):
             ci_source.verify(self.root)
 
+
+    def test_every_passed_evidence_file_is_bound_to_its_own_historical_tree(self):
+        c02_path = 'docs/evidence/C02.json'
+        identity = ci_source.source_identity(self.index_files())
+        self.write(c02_path, json.dumps({'passed': True, 'source_identity': identity, 'scope': 'Synthetic C02 fixture'}))
+        self.commit('Add a second source-bound evidence record')
+        proof = ci_source.verify(self.root)
+        records = {item['path']: item for item in proof['historical_evidence_records']}
+        self.assertEqual(identity, records[c02_path]['source_identity'])
+        self.assertTrue(records[c02_path]['passed'])
+        self.assertEqual(self.git('rev-parse', 'HEAD').strip(), records[c02_path]['commit'])
+
+        self.write(c02_path, json.dumps({'passed': True, 'source_identity': 'sha256:' + '0' * 64}))
+        self.commit('Forge the second evidence identity')
+        with self.assertRaisesRegex(ci_source.IntegrityError, 'historical Git source identity: ' + c02_path):
+            ci_source.verify(self.root)
+
+    def test_unpassed_evidence_is_not_misrepresented_as_a_verified_proof(self):
+        c02_path = 'docs/evidence/C02.json'
+        self.write(c02_path, json.dumps({'passed': False, 'source_identity': 'sha256:' + '0' * 64}))
+        self.commit('Add an explicitly unpassed evidence record')
+        proof = ci_source.verify(self.root)
+        records = {item['path']: item for item in proof['historical_evidence_records']}
+        self.assertFalse(records[c02_path]['passed'])
+
     def test_shallow_history_fails_with_an_actionable_message(self):
         self.write('README.md', 'Another committed fixture revision.\n')
         self.commit('Synthetic second commit')

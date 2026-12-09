@@ -11,6 +11,7 @@ import sys
 
 MANIFEST = 'SHA256SUMS.txt'
 EVIDENCE = 'docs/evidence/oss-roadmap.json'
+EVIDENCE_PREFIX = 'docs/evidence/'
 
 
 class IntegrityError(ValueError):
@@ -120,18 +121,34 @@ def verify(root):
     if any(untracked):
         raise IntegrityError('Untracked source is not part of the tested commit: ' + ', '.join(filter(None, untracked)))
     manifest_commit = origin(root, MANIFEST)
-    evidence_commit = origin(root, EVIDENCE)
+    evidence_paths = sorted(name for name in current if name.startswith(EVIDENCE_PREFIX) and name.endswith('.json'))
+    if EVIDENCE not in evidence_paths:
+        raise IntegrityError('Missing primary recorded evidence')
     cache = {head: current}
-    for revision in [manifest_commit, evidence_commit]:
-        if revision not in cache:
-            cache[revision] = tree_files(root, revision)
+    if manifest_commit not in cache:
+        cache[manifest_commit] = tree_files(root, manifest_commit)
     count = verify_manifest(cache[manifest_commit])
-    files = cache[evidence_commit]
-    if EVIDENCE not in files:
-        raise IntegrityError('Missing recorded evidence')
-    evidence = json.loads(files[EVIDENCE]['bytes'])
-    if evidence.get('source_identity') != source_identity(files):
-        raise IntegrityError('Recorded evidence does not match its historical Git source identity')
+    evidence_records = []
+    for path in evidence_paths:
+        evidence_commit = origin(root, path)
+        if evidence_commit not in cache:
+            cache[evidence_commit] = tree_files(root, evidence_commit)
+        files = cache[evidence_commit]
+        if path not in files:
+            raise IntegrityError('Missing historical evidence: ' + path)
+        evidence = json.loads(files[path]['bytes'])
+        if not isinstance(evidence, dict):
+            raise IntegrityError('Evidence record must be an object: ' + path)
+        recorded_identity = evidence.get('source_identity')
+        if evidence.get('passed') is True and recorded_identity != source_identity(files):
+            raise IntegrityError('Recorded evidence does not match its historical Git source identity: ' + path)
+        evidence_records.append({
+            'path': path,
+            'commit': evidence_commit,
+            'passed': evidence.get('passed') is True,
+            'source_identity': recorded_identity,
+        })
+    primary_evidence = next(item for item in evidence_records if item['path'] == EVIDENCE)
     return {
         'schema_version': 1,
         'passed': True,
@@ -141,7 +158,8 @@ def verify(root):
         'current_source_identity': source_identity(current),
         'current_files': {name: {'mode': item['mode'], 'sha256': item['sha256']} for name, item in sorted(current.items())},
         'historical_manifest': {'commit': manifest_commit, 'verified_files': count},
-        'historical_evidence': {'commit': evidence_commit, 'source_identity': evidence['source_identity']},
+        'historical_evidence': primary_evidence,
+        'historical_evidence_records': evidence_records,
         'runtime_tests_certified': False,
         'core_tasks_certified': [],
     }
