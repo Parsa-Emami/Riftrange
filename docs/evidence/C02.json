@@ -77,22 +77,30 @@
     {
       "check": "plan-consistency",
       "passed": true,
-      "workflow_run_id": 48249618678
+      "workflow_run_id": 48252297823
     },
     {
       "check": "contracts-and-source-integrity",
       "passed": true,
-      "workflow_run_id": 48249618703
+      "workflow_run_id": 48252297991,
+      "current_source_identity": "sha256:909b41cd05550518c35f9064bb5d68e87ca6c7270cf5a5315150c34e3fdc8225",
+      "historical_evidence_records": 6
     },
     {
       "check": "web-foundation",
       "passed": true,
-      "workflow_run_id": 48249618661
+      "workflow_run_id": 48252297775
     },
     {
       "check": "resource-provenance",
       "passed": true,
-      "workflow_run_id": 48249623708
+      "workflow_run_id": 48252297805
+    },
+    {
+      "check": "all-passed-evidence-source-binding",
+      "passed": true,
+      "workflow_run_id": 48252297991,
+      "details": "C01, C02, web-foundation, ci-integrity-repair and oss-roadmap evidence identities were checked against their explicit tested Git trees or original evidence trees."
     }
   ],
   "observed_limitations": [
@@ -107,10 +115,10 @@
   "tested_source_identity": "sha256:5a9161827920cb97cc8bf11c10d99e9bd5fcd77a56321a800f1b02ca58332eaa",
   "source_identity": "sha256:5a9161827920cb97cc8bf11c10d99e9bd5fcd77a56321a800f1b02ca58332eaa",
   "workflow_run_ids": {
-    "resource_provenance": 48249623708,
-    "contracts": 48249618703,
-    "plan_consistency": 48249618678,
-    "web_foundation": 48249618661
+    "resource_provenance": 48252297805,
+    "contracts": 48252297991,
+    "plan_consistency": 48252297823,
+    "web_foundation": 48252297775
   },
   "source_identity_method": "SHA-256 of the exact tested_git_sha Git tree; excludes docs/evidence/** and SHA256SUMS.txt.",
   "commands": [
@@ -162,5 +170,8 @@
       "command": "npm run package:web",
       "exit_code": 0
     }
-  ]
+  ],
+  "verification_git_sha": "f0061a10473286bff7477da57d530e4fb38b9164",
+  "verification_tree": "1b4204a9ae08e155a4f234cd79af104e5d1c6759",
+  "verification_source_identity": "sha256:909b41cd05550518c35f9064bb5d68e87ca6c7270cf5a5315150c34e3fdc8225"
 }
