@@ -42,14 +42,17 @@ jobs:
           cd "$RUNNER_TEMP/riftrange-resources"
           tar -xf node-v24.19.0-linux-x64.tar.xz
           tar -xzf go1.27.4.linux-amd64.tar.gz
-          echo "$RUNNER_TEMP/riftrange-resources/node-v24.19.0-linux-x64/bin" >> "$GITHUB_PATH"
-          echo "$RUNNER_TEMP/riftrange-resources/go/bin" >> "$GITHUB_PATH"
-          test "$(node --version)" = 'v24.19.0'
-          test "$(npm --version)" = '11.17.0'
-          test "$(GOTOOLCHAIN=local go version)" = 'go version go1.27.4 linux/amd64'
+          NODE_HOME="$RUNNER_TEMP/riftrange-resources/node-v24.19.0-linux-x64"
+          GO_HOME="$RUNNER_TEMP/riftrange-resources/go"
+          export PATH="$NODE_HOME/bin:$GO_HOME/bin:$PATH"
+          echo "$NODE_HOME/bin" >> "$GITHUB_PATH"
+          echo "$GO_HOME/bin" >> "$GITHUB_PATH"
           node --version
           npm --version
           GOTOOLCHAIN=local go version
+          test "$(node --version)" = 'v24.19.0'
+          test "$(npm --version)" = '11.17.0'
+          test "$(GOTOOLCHAIN=local go version)" = 'go version go1.27.4 linux/amd64'
       - name: Fetch and verify the exact Podman source
         shell: bash
         run: |

@@ -9,7 +9,7 @@ Open-source local-first web application under [Apache-2.0](LICENSE). **Current i
 
 ## Clone and run the current workspace
 
-Prerequisites: Git and Node 24.19+ within Node 24 (npm included).
+Prerequisites: Git, Node 24.19.0 and npm 11.17.0 (the version bundled with the verified Node distribution).
 
 ```sh
 git clone https://github.com/Parsa-Emami/Riftrange.git

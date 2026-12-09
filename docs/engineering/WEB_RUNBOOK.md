@@ -2,7 +2,7 @@
 
 ## Local checkout
 
-Use Node 24.19.0 and npm 11.9.0 from the tested toolchain. From the repository root:
+Use Node 24.19.0 and npm 11.17.0 from the tested toolchain. From the repository root:
 
 ```sh
 npm ci --ignore-scripts
