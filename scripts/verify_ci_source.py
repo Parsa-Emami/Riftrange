@@ -149,8 +149,9 @@ def verify(root):
         if evidence.get('passed') is True and evidence.get('tested_tree') and evidence['tested_tree'] != tested_tree:
             raise IntegrityError('Evidence tested_tree does not match tested_git_sha: ' + path)
         recorded_identity = evidence.get('source_identity')
-        if evidence.get('passed') is True and recorded_identity != source_identity(files):
-            raise IntegrityError('Recorded evidence does not match its tested Git source identity: ' + path)
+        actual_identity = source_identity(files)
+        if evidence.get('passed') is True and recorded_identity != actual_identity:
+            raise IntegrityError('Recorded evidence source identity mismatch: ' + path + '; tested commit=' + tested_commit + '; expected=' + str(recorded_identity) + '; actual=' + actual_identity)
         evidence_records.append({
             'path': path,
             'commit': tested_commit,
