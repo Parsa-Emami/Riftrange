@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "provenance": "Repository-authored synthetic specification; no external dataset or real user data",
+  "license": "Apache-2.0",
+  "lab": "lab-demo-01",
+  "steps": [
+    {
+      "id": "validate-template",
+      "state": "READY",
+      "observable": "Template accepted; exactly one synthetic node; deny-by-default network.",
+      "event_type": "none",
+      "event_id": null,
+      "audit_action": "template.validate",
+      "projection": "ready",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "only matching owned resources permitted"
+    },
+    {
+      "id": "acquire-lease",
+      "state": "PROVISIONING",
+      "observable": "Lease bound to workspace and lab; stale token cannot create resources.",
+      "event_type": "lab.requested.v1",
+      "event_id": "event-demo-2",
+      "audit_action": "lab.request",
+      "projection": "provisioning",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "only matching owned resources permitted"
+    },
+    {
+      "id": "start-nodes",
+      "state": "PROVISIONING",
+      "observable": "Owned node and isolated network observed; no RUNNING transition before health checks.",
+      "event_type": "lab.provisioning_started.v1",
+      "event_id": "event-demo-3",
+      "audit_action": "lab.provision",
+      "projection": "provisioning",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "only matching owned resources permitted"
+    },
+    {
+      "id": "restart-reconcile",
+      "state": "PROVISIONING",
+      "observable": "Recover authoritative lab and lease; adopt only matching owned resources; no duplicate nodes or networks.",
+      "event_type": "lab.reconciled.v1",
+      "event_id": "event-demo-4",
+      "audit_action": "lab.reconcile",
+      "projection": "provisioning",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "only matching owned resources permitted"
+    },
+    {
+      "id": "prove-egress-deny",
+      "state": "RUNNING",
+      "observable": "Controlled synthetic denied probe; required node and policy healthy before RUNNING.",
+      "event_type": "lab.observed_state_changed.v1",
+      "event_id": "event-demo-5",
+      "audit_action": "lab.observe",
+      "projection": "running",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "only matching owned resources permitted"
+    },
+    {
+      "id": "heartbeat",
+      "state": "RUNNING",
+      "observable": "Agent becomes DEGRADED on expiry; authoritative lab is retained; fresh authorized heartbeat restores agent ONLINE.",
+      "event_type": "agent.heartbeat_received.v1",
+      "event_id": "event-demo-6",
+      "audit_action": "agent.heartbeat",
+      "projection": "running",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "only matching owned resources permitted"
+    },
+    {
+      "id": "run-safe-scenario",
+      "state": "RUNNING",
+      "observable": "Run COMPLETED with one bounded health observation and portable synthetic report; no arbitrary execution.",
+      "event_type": "none",
+      "event_id": null,
+      "audit_action": "scenario.run",
+      "projection": "running",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "only matching owned resources permitted"
+    },
+    {
+      "id": "stop",
+      "state": "TERMINATED",
+      "observable": "Owned containers, networks and mounts return to baseline; lease released; unrelated resources unchanged.",
+      "event_type": "lab.terminated.v1",
+      "event_id": "event-demo-8",
+      "audit_action": "lab.stop",
+      "projection": "terminated",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "owned resource delta = 0; unrelated resources unchanged"
+    },
+    {
+      "id": "repeat-stop",
+      "state": "TERMINATED",
+      "observable": "Idempotent outcome; no new resources or duplicate terminal transition.",
+      "event_type": "none",
+      "event_id": null,
+      "audit_action": "lab.stop",
+      "projection": "terminated",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "owned resource delta = 0; unrelated resources unchanged"
+    },
+    {
+      "id": "restore",
+      "state": "TERMINATED",
+      "observable": "Same lab identity, terminal state, report digest and audit history; zero owned resource leaks; measure RPO/RTO.",
+      "event_type": "none",
+      "event_id": null,
+      "audit_action": "restore.verify",
+      "projection": "terminated",
+      "metrics": [
+        "riftrange_orphan_resources",
+        "riftrange_reconciliation_lag_seconds"
+      ],
+      "cleanup": "owned resource delta = 0; unrelated resources unchanged"
+    }
+  ],
+  "final": {
+    "lab_state": "TERMINATED",
+    "run_state": "COMPLETED",
+    "owned_containers_delta": 0,
+    "owned_networks_delta": 0,
+    "owned_mounts_delta": 0,
+    "lease": "released",
+    "report": "same digest after restore",
+    "unrelated_resources": "unchanged"
+  }
+}

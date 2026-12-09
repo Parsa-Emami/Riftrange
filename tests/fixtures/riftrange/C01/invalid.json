@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "provenance": "Repository-authored synthetic specification; no external dataset or real user data",
+  "license": "Apache-2.0",
+  "cases": [
+    {
+      "id": "unknown-capability",
+      "input": "Unlisted capability, including arbitrary shell",
+      "expected_error": "REJECT_CAPABILITY",
+      "expected_side_effect": "none; authoritative state preserved"
+    },
+    {
+      "id": "host-mount",
+      "input": "Host filesystem mount requested",
+      "expected_error": "REJECT_HOST_MOUNT",
+      "expected_side_effect": "none; authoritative state preserved"
+    },
+    {
+      "id": "internet-target",
+      "input": "Arbitrary external target or egress exception requested",
+      "expected_error": "REJECT_EGRESS",
+      "expected_side_effect": "none; authoritative state preserved"
+    },
+    {
+      "id": "stale-fence",
+      "input": "Stale or missing lease fencing token",
+      "expected_error": "REJECT_LEASE",
+      "expected_side_effect": "none; authoritative state preserved"
+    },
+    {
+      "id": "unhealthy-node",
+      "input": "Required node or policy not observed healthy",
+      "expected_error": "REJECT_RUNNING",
+      "expected_side_effect": "none; authoritative state preserved"
+    },
+    {
+      "id": "cross-workspace",
+      "input": "Operator from unrelated workspace accesses lab",
+      "expected_error": "REJECT_SCOPE",
+      "expected_side_effect": "none; authoritative state preserved"
+    },
+    {
+      "id": "foreign-resource",
+      "input": "Reconcile encounters mismatched ownership labels",
+      "expected_error": "REJECT_OWNERSHIP",
+      "expected_side_effect": "none; authoritative state preserved"
+    }
+  ]
+}

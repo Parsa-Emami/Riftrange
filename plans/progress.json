@@ -6,10 +6,12 @@
   "commits": [
     {
       "id": "C01",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": ""
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C01.json"
+      ],
+      "source_identity": "sha256:577968217fcf570b942fb0895e8b55fde79ac4717abdf374b532af5a987b8691",
+      "notes": "Verified frozen specification only: 10 actions, 7 negative domain descriptions, 17 metadata regressions; all three CI workflows succeeded on implementation candidate. No engine execution."
     },
     {
       "id": "C02",
