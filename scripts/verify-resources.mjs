@@ -200,6 +200,7 @@ export function probeHost(manifest, {
   platform = process.platform,
   arch = process.arch,
   uid = process.getuid?.() ?? null,
+  binaries = {},
   run = (command, args) => execFileSync(command, args, { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] })
 } = {}) {
   const result = { scope: 'Linux x86_64 non-root toolchain and rootless provider prerequisites', passed: false, observed: {}, blockers: [] };
@@ -209,10 +210,10 @@ export function probeHost(manifest, {
   }
   if (uid === 0) result.blockers.push('Rootless provider probe must run as a non-root user');
 
-  const node = process.execPath;
-  const npm = process.env.RIFTRANGE_NPM ?? 'npm';
-  const go = process.env.RIFTRANGE_GO ?? 'go';
-  const podman = process.env.RIFTRANGE_PODMAN ?? 'podman';
+  const node = binaries.node ?? process.execPath;
+  const npm = binaries.npm ?? process.env.RIFTRANGE_NPM ?? 'npm';
+  const go = binaries.go ?? process.env.RIFTRANGE_GO ?? 'go';
+  const podman = binaries.podman ?? process.env.RIFTRANGE_PODMAN ?? 'podman';
   const probe = (key, command, args, accept) => {
     try {
       const output = run(command, args).trim();

@@ -108,7 +108,7 @@ test('C02 rejects a missing provider, helper or non-root platform', () => {
   assert.equal(report.passed, false);
   assert.equal(report.blockers.length, 12);
   assert.equal(probeHost(manifest, { platform: 'win32', arch: 'x64', uid: 1000 }).passed, false);
-  assert.ok(probeHost(manifest, { platform: 'linux', arch: 'x64', uid: 0 }).blockers.includes('Rootless provider probe must run as a non-root user'));
+  assert.ok(probeHost(manifest, { platform: 'linux', arch: 'x64', uid: 0, run: () => { throw new Error('not probed'); } }).blockers.includes('Rootless provider probe must run as a non-root user'));
 });
 
 test('C02 accepts only the exact non-root runtime and required rootless helper inventory', () => {
@@ -116,6 +116,7 @@ test('C02 accepts only the exact non-root runtime and required rootless helper i
     platform: 'linux',
     arch: 'x64',
     uid: 1000,
+    binaries: { node: process.execPath, npm: 'npm', go: 'go', podman: 'podman' },
     run: (command, args) => {
       if (command === process.execPath && args[0] === '--version') return 'v24.19.0';
       if (command === 'npm') return '11.17.0';
