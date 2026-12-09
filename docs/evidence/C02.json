@@ -5,123 +5,27 @@
   "commit_id": "C02",
   "planning_template": false,
   "passed": false,
-  "scope": "C02 partial acceptance: source-bound metadata validation only; required resource/host acceptance blocked",
-  "source_identity": "sha256:f8a7c4516669a94cb3f58fea47f10106624ce5915a4f05be8081196c0be9b981",
-  "source_identity_method": "scripts/verify_ci_source.py on tested PR merge checkout; excludes docs/evidence and SHA256SUMS.txt",
-  "implementation_commit": "1dce589a117b8ca65b57dde7cabff2fb17a0fea6",
-  "tested_git_sha": "0612ef16335f96821e2124260e0cbcc7d559a9b9",
-  "tested_tree": "b2d2e7137c125534c79d11231cbf469846168aa1",
-  "base_commit": "d5395ababbd99f490e72982a499b0af59bd43a6a",
-  "additional_unverified_ci_commit": "2efa64efbb0f297006b9c3b3d54eff60fff6d68f",
+  "scope": "C02 resource lock and source-build acceptance in progress; no container or product engine execution claimed",
+  "base_commit": "c7cb83dd34bdb855e08f591fefd494abc03f5e9e",
   "environment": {
-    "os": "GitHub Actions ubuntu-latest",
-    "toolchain": {
-      "node": "v24.19.0",
-      "npm": "11.17.0"
-    },
-    "hardware": "not measured",
-    "provider": "not executed"
+    "os": "GitHub Actions ubuntu-26.04",
+    "architecture": "linux/amd64",
+    "hardware": "Runner capacity not measured; project capacity remains a C28 measurement."
   },
-  "fixture_license": "Apache-2.0",
-  "commands": [
-    {
-      "command": "npm run validate:plan",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "success",
-      "exit_code": 0
-    },
-    {
-      "command": "node scripts/verify-resources.mjs",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "CLI invoked by regression; C02_METADATA_PROOF 70 packages and 4 resource entries",
-      "exit_code": 0
-    },
-    {
-      "command": "npm test",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "39 passed, 0 failed; 16 new C02 tests",
-      "exit_code": 0
-    },
-    {
-      "command": "npm ci --ignore-scripts",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "success",
-      "exit_code": 0
-    },
-    {
-      "command": "npm run build",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "success",
-      "exit_code": 0
-    },
-    {
-      "command": "npm run test:browser",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "2 passed",
-      "exit_code": 0
-    },
-    {
-      "command": "npm run test:clone",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "success (web shell only)",
-      "exit_code": 0
-    },
-    {
-      "command": "npm run package:web",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656487",
-      "output": "success",
-      "exit_code": 0
-    },
-    {
-      "command": "python3 scripts/plan.py validate",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656245",
-      "output": "success",
-      "exit_code": 0
-    },
-    {
-      "command": "python3 scripts/validate_repo.py",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656358",
-      "output": "VALIDATION PASSED",
-      "exit_code": 0
-    },
-    {
-      "command": "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656358",
-      "output": "6 passed",
-      "exit_code": 0
-    },
-    {
-      "command": "python3 scripts/verify_ci_source.py",
-      "ci_url": "https://github.com/Parsa-Emami/Riftrange/actions/runs/48240656358",
-      "output": "actual tested source identity verified",
-      "exit_code": 0
-    }
+  "expected_checks": [
+    "Official Node 24.19.0 binary and source archive SHA256 verification",
+    "Official Go 1.27.4 binary and source archive SHA256 verification",
+    "Exact npm 11.17.0 probe from the official Node distribution",
+    "GitHub-verified Podman v6.2.1 source commit and tree",
+    "Podman 6.2.1 source build using Go 1.27.4",
+    "Non-root rootless Podman capability and required helper presence",
+    "C02 metadata positive and negative regressions",
+    "No external image required until C09"
   ],
-  "results": [
-    {
-      "metadata_passed": true,
-      "locked_npm_packages": 70,
-      "resource_entries": 4,
-      "c02_tests_passed": 16,
-      "total_node_tests_passed": 39,
-      "browser_tests_passed": 2,
-      "source_integrity_tests_passed": 6,
-      "upstream_downloads_verified": false,
-      "host_verified": false,
-      "engine_executed": false
-    }
-  ],
+  "results": [],
   "observed_limitations": [
-    "Actual Node/Go source and binary archive bytes have not been verified against independent official metadata; dedicated resource-provenance workflow committed but no run observed.",
-    "Exact required Linux rootless Podman 6.2.1 local engine, host helper versions, source build and image inspection are not observed.",
-    "Matching BusyBox image corresponding source, complete license inventory and source-build route remain unverified.",
-    "npm declaration npm@11.9.0 is unchanged; CI actually observed npm 11.17.0, so exact host probe cannot be certified."
-  ],
-  "next_checks": [
-    "Run .github/workflows/resource-provenance.yml and retain actual checksum and binary probe outputs.",
-    "Reconcile npm declaration and installed version without changing lockfile integrity.",
-    "Provision a dedicated supported non-root Linux host with exact pinned Podman and verified helper/source provenance; run strict host probe.",
-    "Match external image to exact corresponding source and complete license evidence."
+    "Final source-bound evidence is pending the new resource-provenance workflow.",
+    "No container execution, lab lifecycle, product engine execution, measured capacity or production isolation is claimed."
   ],
   "protected_paths_changed": []
 }

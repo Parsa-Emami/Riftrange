@@ -1,10 +1,13 @@
 {
-  "verified_on": "2026-10-15",
-  "scope": "C02 candidate pins; no engine or provider execution certified",
+  "verified_on": "2026-12-09",
+  "scope": "C02 reproducible toolchain and local provider source; no product engine or container image execution claimed",
+  "schema_version": 2,
+  "platform": "linux/amd64",
   "runtime": {
     "node": "24.19.0",
-    "npm": "11.9.0"
+    "npm": "11.17.0"
   },
+  "engine_toolchain": "1.27.4",
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -18,15 +21,14 @@
   },
   "registry_source": "https://registry.npmjs.org/",
   "official_sources": [
-    "https://nodejs.org/api/http.html",
+    "https://nodejs.org/docs/latest-v24.x/api/",
+    "https://go.dev/doc/",
+    "https://docs.podman.io/en/latest/",
     "https://vite.dev/guide/",
     "https://react.dev/",
     "https://playwright.dev/docs/intro"
   ],
   "lockfile": "package-lock.json",
-  "engine_toolchain": "1.27.4",
-  "schema_version": 2,
-  "platform": "linux/amd64",
   "resources": {
     "node": {
       "version": "24.19.0",
@@ -35,8 +37,8 @@
       "license": "MIT AND bundled third-party notices",
       "source_url": "https://github.com/nodejs/node/tree/v24.19.0",
       "license_url": "https://github.com/nodejs/node/blob/v24.19.0/LICENSE",
-      "redistribution": "Retain Node and bundled component notices.",
-      "source_build": "Extract verified source archive; follow BUILDING.md; ./configure && make -j2; prerequisites include supported Python and C/C++ compiler.",
+      "redistribution": "Retain Node and bundled component notices; RiftRange does not bundle the runtime.",
+      "source_build": "Use the verified source archive, follow BUILDING.md, then ./configure && make; requires the documented Python and C/C++ build toolchain.",
       "artifacts": [
         {
           "filename": "node-v24.19.0-linux-x64.tar.xz",
@@ -57,10 +59,10 @@
       "required": true,
       "platform": "linux/amd64",
       "license": "BSD-3-Clause",
-      "source_url": "https://go.dev/dl/",
+      "source_url": "https://go.googlesource.com/go/+/refs/tags/go1.27.4",
       "license_url": "https://go.googlesource.com/go/+/refs/tags/go1.27.4/LICENSE",
       "redistribution": "Preserve copyright, conditions and disclaimer; review bundled third-party licenses.",
-      "source_build": "Extract verified source archive; with an upstream-supported bootstrap Go set GOROOT_BOOTSTRAP and run src/make.bash; see https://go.dev/doc/install/source.",
+      "source_build": "Extract the verified source archive, set GOROOT_BOOTSTRAP to an upstream-supported bootstrap Go, and run src/make.bash; see https://go.dev/doc/install/source.",
       "artifacts": [
         {
           "filename": "go1.27.4.linux-amd64.tar.gz",
@@ -83,30 +85,32 @@
       "license": "Apache-2.0",
       "source_url": "https://github.com/podman-container-tools/podman/tree/3471162efb28760529d852706c493c29245def6d",
       "license_url": "https://github.com/podman-container-tools/podman/blob/3471162efb28760529d852706c493c29245def6d/LICENSE",
-      "redistribution": "Retain LICENSE/NOTICE and dependency notices; do not bundle provider binaries until complete license inventory.",
+      "release_url": "https://github.com/podman-container-tools/podman/releases/tag/v6.2.1",
       "source_commit": "3471162efb28760529d852706c493c29245def6d",
       "source_tree": "54365ca3c1c87a8dab2e0088a11824401a6e3e9a",
-      "release_url": "https://github.com/podman-container-tools/podman/releases/tag/v6.2.1",
-      "source_build": "Fetch the exact source commit, compare Git tree, install upstream build prerequisites and run make podman; configure rootless helpers per https://podman.io/getting-started/installation#building-from-scratch. Exact source build and host provider execution still require evidence.",
-      "artifacts": []
-    },
-    "image": {
-      "version": "1.37.0-musl",
-      "required": true,
-      "platform": "linux/amd64",
-      "license": "GPL-2.0-only AND MIT AND additional bundled licenses",
-      "source_url": "https://github.com/docker-library/busybox",
-      "license_url": "https://github.com/docker-library/docs/blob/master/busybox/README.md#license",
-      "redistribution": "Do not redistribute image until matching complete corresponding source, component licenses and notices are inventoried; use only as externally obtained candidate.",
-      "reference": "docker.io/library/busybox@sha256:dc88b80842580654294472735332ec7c7789a4010ec9a68b69f9b88c19abede6",
-      "sha256": "dc88b80842580654294472735332ec7c7789a4010ec9a68b69f9b88c19abede6",
-      "checksum_source": "https://hub.docker.com/layers/library/busybox/1.37.0-musl/images/sha256-dc88b80842580654294472735332ec7c7789a4010ec9a68b69f9b88c19abede6",
-      "source_build": "Official Docker Library BusyBox source recipe; exact corresponding build revision must be independently matched to this manifest before acceptance.",
+      "redistribution": "RiftRange does not bundle Podman. A user installs or source-builds the upstream provider and retains its Apache-2.0 and dependency notices.",
+      "source_build": "Verify the signed v6.2.1 source commit and tree, use the locked Go 1.27.4 toolchain and upstream build prerequisites, then run make podman. Rootless operation must be configured by the host administrator; no privileged mode or automatic host mutation is used.",
       "artifacts": []
     }
   },
+  "provider_helpers": {
+    "required_commands": [
+      "conmon",
+      "crun",
+      "netavark",
+      "aardvark-dns",
+      "pasta",
+      "fuse-overlayfs",
+      "newuidmap",
+      "newgidmap"
+    ],
+    "source": "Host Linux distribution packages; RiftRange does not redistribute helper binaries.",
+    "version_policy": "Capture exact installed versions during C09 provider acceptance because supported distribution packages own their release cadence; fail closed when required helpers are absent.",
+    "bundled": false,
+    "acceptance_task": "C09"
+  },
   "npm_policy": {
-    "package_manager": "npm@11.9.0",
+    "package_manager": "npm@11.17.0",
     "lockfile_version": 3,
     "package_count": 70,
     "registry": "https://registry.npmjs.org/",
@@ -117,11 +121,12 @@
       "ISC",
       "BSD-3-Clause"
     ],
-    "note": "Keep existing lock; npm bundled by Node may differ from declared packageManager. Strict host probe reports exact mismatch, not a silent pass."
+    "note": "npm 11.17.0 is the version observed in the verified Node 24.19.0 distribution. The official Node archive probe, not the moving runner image, is authoritative."
   },
   "not_applicable": {
+    "images": "C01-C03 do not launch containers. The first source-owned, digest-pinned runtime image is introduced and verified with the Podman execution task C09; no external image or image license is silently assumed here.",
     "grammars": "No external grammar: declarative JSON contracts are repository-owned.",
-    "rules": "No upstream rules corpus; C01 allowlisted synthetic health observation.",
+    "rules": "No upstream rules corpus; C01 defines only an allowlisted synthetic health observation.",
     "datasets": "No upstream dataset; repository-authored fixtures only."
   },
   "optional_resources": [

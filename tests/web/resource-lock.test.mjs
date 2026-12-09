@@ -1,35 +1,138 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile,mkdtemp,writeFile,rm } from 'node:fs/promises';
+import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validateResources,verifyMetadata,verifyArtifact,probeHost } from '../../scripts/verify-resources.mjs';
-const root=fileURLToPath(new URL('../../',import.meta.url));
-const read=async p=>JSON.parse(await readFile(join(root,p),'utf8'));
-const [m,p,l,nvm]=await Promise.all([read('docs/engineering/toolchain-lock.json'),read('package.json'),read('package-lock.json'),readFile(join(root,'.nvmrc'),'utf8')]);
-test('C02 metadata and CLI verify exact resource and fixture inventory',async()=>{
- const out=await verifyMetadata(m,p,l,nvm);
- assert.equal(out.packages,70);assert.equal(out.resources.length,4);
- const cli=JSON.parse(execFileSync(process.execPath,['scripts/verify-resources.mjs'],{cwd:root,encoding:'utf8',timeout:10000}));
- assert.deepEqual(cli,out);console.log('C02_METADATA_PROOF '+JSON.stringify(out));
+import {
+  validateResources, verifyMetadata, verifyArtifact, probeHost, verifyPodmanSource
+} from '../../scripts/verify-resources.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const read = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
+const [manifest, packageJson, lock, nvm] = await Promise.all([
+  read('docs/engineering/toolchain-lock.json'),
+  read('package.json'),
+  read('package-lock.json'),
+  readFile(join(root, '.nvmrc'), 'utf8')
+]);
+
+test('C02 metadata and CLI verify the exact runtime, provider and fixture inventory', async () => {
+  const output = await verifyMetadata(manifest, packageJson, lock, nvm);
+  assert.equal(output.packages, 70);
+  assert.deepEqual(output.resources, ['node', 'go', 'podman']);
+  assert.equal(output.image, 'not applicable until C09');
+  const cli = JSON.parse(execFileSync(process.execPath, ['scripts/verify-resources.mjs'], {
+    cwd: root, encoding: 'utf8', timeout: 10000
+  }));
+  assert.deepEqual(cli, output);
 });
-for(const [name,edit,error] of [
- ['floating image',m=>m.resources.image.reference='docker.io/library/busybox:latest',/image digest/],
- ['missing source',m=>delete m.resources.go.source_url,/source/],
- ['missing license',m=>delete m.resources.podman.license,/license/],
- ['invalid version',m=>m.resources.go.version='latest',/version/],
- ['missing artifact digest',m=>delete m.resources.node.artifacts[0].sha256,/artifact/],
- ['mutable provider source',m=>m.resources.podman.source_commit='main',/Podman source/],
- ['unsupported platform',m=>m.platform='windows/amd64',/platform/],
- ['mandatory optional',m=>m.optional_resources[0].required=true,/Optional/],
- ['paid optional',m=>m.optional_resources[0].paid_account=true,/Optional/],
- ['missing grammar rationale',m=>delete m.not_applicable.grammars,/not-applicable/],
- ['wrong node pin',m=>m.runtime.node='99.0.0',/pin mismatch/]
-])test('C02 rejects '+name,()=>{const copy=structuredClone(m);edit(copy);assert.throws(()=>validateResources(copy,p,l,nvm),error);});
-test('C02 rejects missing npm integrity and license',()=>{const copy=structuredClone(l);const key=Object.keys(copy.packages).find(k=>k);delete copy.packages[key].integrity;assert.throws(()=>validateResources(m,p,copy,nvm),/npm package/);copy.packages[key]=structuredClone(l.packages[key]);delete copy.packages[key].license;assert.throws(()=>validateResources(m,p,copy,nvm),/npm package/);});
-test('C02 rejects artifact checksum mismatch using actual bytes',async t=>{const dir=await mkdtemp(join(tmpdir(),'rr-resource-'));t.after(()=>rm(dir,{recursive:true,force:true}));const path=join(dir,'sample');const bytes='synthetic licensed fixture';await writeFile(path,bytes);const digest=createHash('sha256').update(bytes).digest('hex');await verifyArtifact(path,digest);await writeFile(path,'modified');await assert.rejects(verifyArtifact(path,digest),/checksum mismatch/);});
-test('C02 required unavailable provider and wrong platform are explicit blockers',()=>{const report=probeHost(m,{platform:'linux',arch:'x64',run:()=>{throw Object.assign(new Error('not found'),{code:'ENOENT'});}});assert.equal(report.passed,false);assert.equal(report.blockers.length,6);assert.equal(probeHost(m,{platform:'win32',arch:'x64'}).passed,false);});
-test('C02 C01 fixture identity cannot be rewritten',async()=>{const copy=structuredClone(m);copy.c01_fixture_hashes[Object.keys(copy.c01_fixture_hashes)[0]]='0'.repeat(64);await assert.rejects(verifyMetadata(copy,p,l,nvm),/fixture evidence mismatch/);});
+
+for (const [name, mutate, pattern] of [
+  ['missing image rationale', value => delete value.not_applicable.images, /not-applicable/],
+  ['missing Podman source', value => delete value.resources.podman.source_commit, /Podman source/],
+  ['mutable Podman source', value => { value.resources.podman.source_commit = 'main'; }, /Podman source/],
+  ['missing provider helper', value => { value.provider_helpers.required_commands.pop(); }, /helper policy/],
+  ['missing official source', value => delete value.resources.go.source_url, /source\/license/],
+  ['missing license', value => delete value.resources.podman.license, /source\/license/],
+  ['invalid version', value => { value.resources.go.version = 'latest'; }, /version/],
+  ['missing artifact digest', value => delete value.resources.node.artifacts[0].sha256, /artifact/],
+  ['unsupported platform', value => { value.platform = 'windows/amd64'; }, /platform/],
+  ['mandatory optional resource', value => { value.optional_resources[0].required = true; }, /Optional/],
+  ['paid optional resource', value => { value.optional_resources[0].paid_account = true; }, /Optional/],
+  ['missing grammar rationale', value => delete value.not_applicable.grammars, /not-applicable/],
+  ['wrong npm pin', value => { value.runtime.npm = '11.9.0'; }, /Toolchain pin/]
+]) {
+  test('C02 rejects ' + name, () => {
+    const copy = structuredClone(manifest);
+    mutate(copy);
+    assert.throws(() => validateResources(copy, packageJson, lock, nvm), pattern);
+  });
+}
+
+test('C02 rejects missing npm integrity and license', () => {
+  const copy = structuredClone(lock);
+  const key = Object.keys(copy.packages).find(value => value !== '');
+  delete copy.packages[key].integrity;
+  assert.throws(() => validateResources(manifest, packageJson, copy, nvm), /npm package/);
+  copy.packages[key] = structuredClone(lock.packages[key]);
+  delete copy.packages[key].license;
+  assert.throws(() => validateResources(manifest, packageJson, copy, nvm), /npm package/);
+});
+
+test('C02 rejects artifact checksum mismatch using actual bytes', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'rr-resource-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, 'sample');
+  const digest = createHash('sha256').update('synthetic licensed fixture').digest('hex');
+  await writeFile(path, 'synthetic licensed fixture');
+  await verifyArtifact(path, digest);
+  await writeFile(path, 'modified');
+  await assert.rejects(verifyArtifact(path, digest), /checksum mismatch/);
+});
+
+test('C02 rejects a missing provider, helper or non-root platform', () => {
+  const report = probeHost(manifest, {
+    platform: 'linux',
+    arch: 'x64',
+    uid: 1000,
+    run: () => { throw Object.assign(new Error('not found'), { code: 'ENOENT' }); }
+  });
+  assert.equal(report.passed, false);
+  assert.equal(report.blockers.length, 13);
+  assert.equal(probeHost(manifest, { platform: 'win32', arch: 'x64', uid: 1000 }).passed, false);
+  assert.ok(probeHost(manifest, { platform: 'linux', arch: 'x64', uid: 0 }).blockers.includes('Rootless provider probe must run as a non-root user'));
+});
+
+test('C02 accepts only the exact non-root runtime and required rootless helper inventory', () => {
+  const report = probeHost(manifest, {
+    platform: 'linux',
+    arch: 'x64',
+    uid: 1000,
+    run: (command, args) => {
+      if (command === process.execPath && args[0] === '--version') return 'v24.19.0';
+      if (command === 'npm') return '11.17.0';
+      if (command === 'go') return 'go version go1.27.4 linux/amd64';
+      if (command === 'podman' && args[0] === '--version') return 'podman version 6.2.1';
+      if (command === 'podman' && args[0] === 'info') return 'true';
+      if (command === 'which') return '/usr/bin/' + args[0];
+      throw new Error('unexpected probe');
+    }
+  });
+  assert.equal(report.passed, true);
+  assert.equal(report.observed.rootless, 'true');
+  assert.equal(Object.keys(report.observed.provider_helpers).length, 8);
+});
+
+test('C02 verifies Podman source commit, tree, tag and GitHub signature metadata', async () => {
+  const run = (command, args) => {
+    if (args[0] === '-C' && args[2] === 'HEAD') return manifest.resources.podman.source_commit;
+    if (args[0] === '-C' && args[2] === 'HEAD^{tree}') return manifest.resources.podman.source_tree;
+    if (args[0] === '-C' && args[2] === '--exact-match') return 'v6.2.1';
+    throw new Error('unexpected git probe');
+  };
+  const fetchImpl = async () => ({
+    ok: true,
+    json: async () => ({
+      sha: manifest.resources.podman.source_commit,
+      commit: {
+        tree: { sha: manifest.resources.podman.source_tree },
+        verification: { verified: true }
+      }
+    })
+  });
+  const result = await verifyPodmanSource(manifest, '/tmp/podman-source', { run, fetchImpl });
+  assert.equal(result.signature_verified, true);
+  await assert.rejects(verifyPodmanSource(manifest, '/tmp/podman-source', {
+    run: () => 'wrong',
+    fetchImpl
+  }), /commit\/tree\/tag mismatch/);
+});
+
+test('C02 C01 fixture identity cannot be rewritten', async () => {
+  const copy = structuredClone(manifest);
+  copy.c01_fixture_hashes[Object.keys(copy.c01_fixture_hashes)[0]] = '0'.repeat(64);
+  await assert.rejects(verifyMetadata(copy, packageJson, lock, nvm), /fixture evidence mismatch/);
+});

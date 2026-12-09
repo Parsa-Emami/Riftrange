@@ -2,13 +2,15 @@
   "schema_version": 1,
   "license": "Apache-2.0",
   "provenance": "Repository-authored synthetic validation descriptions",
-  "positive": "Exact declared lock, three C01 fixture checksums, 70 npm dependencies",
+  "positive": "Node 24.19.0, npm 11.17.0, Go 1.27.4, Podman 6.2.1 source and host-managed rootless helper policy",
   "negative": [
-    "floating image",
-    "missing official source/license",
-    "modified artifact bytes",
-    "missing required host tool",
-    "unsupported platform",
-    "optional paid prerequisite"
+    "floating or mutable compiler/runtime artifact",
+    "missing official checksum or modified downloaded bytes",
+    "missing Podman source commit, tree or verified signature",
+    "unsupported platform or root execution",
+    "missing rootless provider or required helper command",
+    "npm version differs from the official Node distribution",
+    "image is marked not-applicable before C09 but is silently treated as available",
+    "optional paid/cloud prerequisite"
   ]
 }

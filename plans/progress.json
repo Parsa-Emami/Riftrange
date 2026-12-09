@@ -15,12 +15,12 @@
     },
     {
       "id": "C02",
-      "status": "blocked",
+      "status": "in_progress",
       "evidence": [
         "docs/evidence/C02.json"
       ],
       "source_identity": "sha256:f8a7c4516669a94cb3f58fea47f10106624ce5915a4f05be8081196c0be9b981",
-      "notes": "Metadata implementation and all 16 new regression tests passed; required upstream archive, source build, rootless provider/image and exact npm host acceptance not proven. Do not advance C03."
+      "notes": "Official Node/Go artifacts, exact npm, signed Podman source build and rootless helper probes are being verified on a pinned Linux runner. No image is required before C09; C03 remains dependency-gated until C02 evidence passes."
     },
     {
       "id": "C03",

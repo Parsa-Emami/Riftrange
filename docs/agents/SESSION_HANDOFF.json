@@ -1,34 +1,24 @@
 {
   "project": "RiftRange",
   "date": "2026-12-09",
-  "base_commit": "d5395ababbd99f490e72982a499b0af59bd43a6a",
-  "scope": "C02 partially verified resource metadata; full acceptance blocked",
+  "base_commit": "c7cb83dd34bdb855e08f591fefd494abc03f5e9e",
+  "scope": "C02 exact resource lock and upstream source-build verification in progress",
   "core_tasks_verified": [
     "C01"
   ],
   "commands": [
     "npm run validate:plan",
     "node scripts/verify-resources.mjs",
-    "npm test",
+    "node scripts/verify-resources.mjs --verify-downloads DIR",
+    "node scripts/verify-resources.mjs --verify-podman-source DIR",
+    "node scripts/verify-resources.mjs --probe-host",
     "npm ci --ignore-scripts",
-    "npm run build",
-    "npm run test:browser",
-    "npm run test:clone",
-    "npm run package:web",
-    "python3 scripts/plan.py validate",
-    "python3 scripts/validate_repo.py",
-    "python3 -m unittest discover -s tests/engineering -p 'test_*.py' -v",
-    "python3 scripts/verify_ci_source.py"
+    "npm test"
   ],
   "validation_results": "docs/evidence/C02.json",
   "protected_paths_changed": [],
   "current_core_ready": false,
   "next_task": "C02",
   "next_command": "npm run plan -- next",
-  "continuation": "Actual Node/Go source and binary archive bytes have not been verified against independent official metadata; dedicated resource-provenance workflow committed but no run observed. Exact required Linux rootless Podman 6.2.1 local engine, host helper versions, source build and image inspection are not observed. Matching BusyBox image corresponding source, complete license inventory and source-build route remain unverified. npm declaration npm@11.9.0 is unchanged; CI actually observed npm 11.17.0, so exact host probe cannot be certified.",
-  "final_source_identity": "sha256:f8a7c4516669a94cb3f58fea47f10106624ce5915a4f05be8081196c0be9b981",
-  "tested_git_sha": "0612ef16335f96821e2124260e0cbcc7d559a9b9",
-  "tested_tree": "b2d2e7137c125534c79d11231cbf469846168aa1",
-  "implementation_commit": "1dce589a117b8ca65b57dde7cabff2fb17a0fea6",
-  "additional_unverified_ci_commit": "2efa64efbb0f297006b9c3b3d54eff60fff6d68f"
+  "continuation": "C01 is merged. C02 now locks Node 24.19.0/npm 11.17.0, Go 1.27.4 and signed Podman 6.2.1 source. The resource workflow downloads and verifies official archives, builds Podman from its exact source, and probes rootless prerequisites. No OCI image is needed before C09. Do not start C03 until the final C02 evidence and all checks pass."
 }

@@ -1,6 +1,6 @@
 # Third-party inventory
 
-Updated 2026-10-16. These current web facts come from the committed npm lockfile. Complete distributed notices/license texts and SBOM are C31 work; this index is not compliance certification.
+Updated 2026-12-09. The npm inventory below is derived from the committed package lock. Complete distributed notice texts and an SBOM are C31 work; this index is not a compliance certification.
 
 | Resource | Version | Declared license |
 |---|---|---|
@@ -75,15 +75,14 @@ Updated 2026-10-16. These current web facts come from the committed npm lockfile
 | `typescript` | 7.0.2 | Apache-2.0 |
 | `vite` | 8.3.4 | MIT |
 
-## Planned engine resources
+## Locked local resources
 
-- https://docs.podman.io/en/latest/
+- Node.js 24.19.0 and bundled npm 11.17.0: MIT plus the bundled component notices. Exact official archives and checksums are in `docs/engineering/toolchain-lock.json`.
+- Go 1.27.4: BSD-3-Clause. The source and Linux amd64 binary archives are checked against official Go download metadata.
+- Podman 6.2.1: Apache-2.0. The exact upstream source commit/tree is verified and built with the locked Go toolchain; RiftRange does not bundle the provider binary.
+- Rootless provider helpers (`conmon`, `crun`, `netavark`, `aardvark-dns`, `pasta`, `fuse-overlayfs`, `newuidmap`, `newgidmap`) are host-distribution packages and are not redistributed by RiftRange. Their installed versions are captured during C09 acceptance.
+- C01/C02 fixtures are repository-authored Apache-2.0.
 
-Resolve exact pins and licenses at C02; upstream resources are not claimed installed by this document.
+No OCI image is required by C01-C03. C09 introduces the first source-owned, digest-pinned execution image and records its own full license/source evidence. No image is downloaded or redistributed by this phase.
 
-## C02 candidate local resources
-
-- Node 24.19.0: MIT and bundled notices; Go 1.27.4: BSD-3-Clause; Podman 6.2.1: Apache-2.0. Exact URLs, source and checksums in toolchain-lock.json.
-- BusyBox 1.37.0-musl candidate external image: GPL-2.0-only plus musl MIT and other components. No image redistribution until complete matching corresponding source and notices are verified. No provider binaries bundled.
-- C01/C02 fixtures are repository-authored Apache-2.0. No external grammar, rule corpus or dataset required.
-- This inventory is not a verified host or complete distribution compliance record.
+This inventory is not a verified complete distribution compliance record; C31 owns full notices and SBOM.

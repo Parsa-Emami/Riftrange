@@ -2,25 +2,27 @@ name: C02 resource provenance
 on:
   pull_request:
     paths:
+      - '.nvmrc'
+      - 'package.json'
       - 'docs/engineering/toolchain-lock.json'
       - 'scripts/verify-resources.mjs'
+      - 'tests/fixtures/riftrange/C02/**'
       - '.github/workflows/resource-provenance.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify-upstream:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version-file: .nvmrc
-      - name: Verify resource metadata
-        run: node scripts/verify-resources.mjs
+      - name: Install upstream build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgpgme-dev libseccomp-dev libsystemd-dev libassuan-dev libgpg-error-dev
       - name: Download versioned upstream archives
         shell: bash
         run: |
@@ -31,18 +33,58 @@ jobs:
           curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --output node-v24.19.0.tar.gz https://nodejs.org/dist/v24.19.0/node-v24.19.0.tar.gz
           curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --output go1.27.4.linux-amd64.tar.gz https://go.dev/dl/go1.27.4.linux-amd64.tar.gz
           curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --output go1.27.4.src.tar.gz https://go.dev/dl/go1.27.4.src.tar.gz
-      - name: Compare downloaded bytes with locked and published upstream checksums
+      - name: Verify official checksums and downloaded bytes
         run: node scripts/verify-resources.mjs --verify-downloads "$RUNNER_TEMP/riftrange-resources"
-      - name: Probe verified compiler and runtime binaries
+      - name: Install the exact official Node and Go distributions
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/riftrange-resources"
           tar -xf node-v24.19.0-linux-x64.tar.xz
           tar -xzf go1.27.4.linux-amd64.tar.gz
-          test "$(node-v24.19.0-linux-x64/bin/node --version)" = 'v24.19.0'
-          test "$(GOTOOLCHAIN=local go/bin/go version)" = 'go version go1.27.4 linux/amd64'
-          node-v24.19.0-linux-x64/bin/node --version
-          GOTOOLCHAIN=local go/bin/go version
-      - name: Probe required host without installing or provisioning
+          echo "$RUNNER_TEMP/riftrange-resources/node-v24.19.0-linux-x64/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/riftrange-resources/go/bin" >> "$GITHUB_PATH"
+          test "$(node --version)" = 'v24.19.0'
+          test "$(npm --version)" = '11.17.0'
+          test "$(GOTOOLCHAIN=local go version)" = 'go version go1.27.4 linux/amd64'
+          node --version
+          npm --version
+          GOTOOLCHAIN=local go version
+      - name: Fetch and verify the exact Podman source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/podman-container-tools/podman.git "$RUNNER_TEMP/podman-src"
+          git -C "$RUNNER_TEMP/podman-src" fetch --depth=1 origin tag v6.2.1
+          git -C "$RUNNER_TEMP/podman-src" checkout --detach 3471162efb28760529d852706c493c29245def6d
+          node scripts/verify-resources.mjs --verify-podman-source "$RUNNER_TEMP/podman-src"
+      - name: Build the local Podman engine from its verified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/podman-src"
+          export PATH="$RUNNER_TEMP/riftrange-resources/go/bin:$PATH"
+          export GOTOOLCHAIN=local
+          make podman GO="$RUNNER_TEMP/riftrange-resources/go/bin/go" CGO_ENABLED=1
+          test "$(./bin/podman --version)" = 'podman version 6.2.1'
+          echo "$RUNNER_TEMP/podman-src/bin" >> "$GITHUB_PATH"
+          echo "RIFTRANGE_PODMAN=$RUNNER_TEMP/podman-src/bin/podman" >> "$GITHUB_ENV"
+          echo "RIFTRANGE_GO=$RUNNER_TEMP/riftrange-resources/go/bin/go" >> "$GITHUB_ENV"
+          echo "RIFTRANGE_NPM=$RUNNER_TEMP/riftrange-resources/node-v24.19.0-linux-x64/bin/npm" >> "$GITHUB_ENV"
+          ./bin/podman --version
+      - name: Probe non-root host, provider and required helpers
         run: node scripts/verify-resources.mjs --probe-host
+      - name: Record helper versions observed on the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          for helper in conmon crun netavark aardvark-dns pasta fuse-overlayfs newuidmap newgidmap; do
+            printf '%s: ' "$helper"
+            command -v "$helper"
+            "$helper" --version 2>&1 | head -n 2 || true
+          done
+      - name: Install locked web dependencies and run metadata regressions
+        run: |
+          npm ci --ignore-scripts
+          npm run validate:plan
+          npm test
