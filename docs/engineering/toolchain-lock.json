@@ -17,7 +17,7 @@
     "typescript": "7.0.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "@playwright/test": "1.64.1"
+    "@playwright/test": "1.66.0"
   },
   "registry_source": "https://registry.npmjs.org/",
   "official_sources": [
