@@ -21,7 +21,7 @@ const [manifest, packageJson, lock, nvm] = await Promise.all([
 
 test('C02 metadata and CLI verify the exact runtime, provider and fixture inventory', async () => {
   const output = await verifyMetadata(manifest, packageJson, lock, nvm);
-  assert.equal(output.packages, 70);
+  assert.equal(output.packages, Object.keys(lock.packages).filter(path => path !== '').length);
   assert.deepEqual(output.resources, ['node', 'go', 'podman']);
   assert.equal(output.image, 'not applicable until C09');
   const cli = JSON.parse(execFileSync(process.execPath, ['scripts/verify-resources.mjs'], {
@@ -45,6 +45,7 @@ for (const [name, mutate, pattern] of [
   ['mandatory optional resource', value => { value.optional_resources[0].required = true; }, /Optional/],
   ['paid optional resource', value => { value.optional_resources[0].paid_account = true; }, /Optional/],
   ['missing grammar rationale', value => delete value.not_applicable.grammars, /not-applicable/],
+  ['wrong npm package count', value => { value.npm_policy.package_count += 1; }, /npm package count mismatch/],
   ['wrong npm pin', value => { value.runtime.npm = '11.9.0'; }, /Toolchain pin/]
 ]) {
   test('C02 rejects ' + name, () => {
