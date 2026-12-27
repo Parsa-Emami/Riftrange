@@ -1,7 +1,7 @@
 {
   "version": "0.0.0",
   "project": "RiftRange",
-  "readiness": "WEB_FOUNDATION",
+  "readiness": "LOCAL_PLAN_CHECK",
   "market_validation": "UNVALIDATED",
   "commits": [
     {
@@ -24,10 +24,12 @@
     },
     {
       "id": "C03",
-      "status": "planned",
-      "evidence": [],
-      "source_identity": null,
-      "notes": "Ready after C02 verification and merge. First engine lifecycle and browser/API slice; no durable lab state or container execution is claimed."
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/C03.json"
+      ],
+      "source_identity": "sha256:b59d96bb729877aa077a81040b1f747b25a10773a506775cacd3ff340ac15536",
+      "notes": "Local C03 supervisor and typed offline plan check verified against 38b46bd6. No lab execution. Hosted review pending."
     },
     {
       "id": "C04",

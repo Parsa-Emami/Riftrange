@@ -2,7 +2,7 @@
 
 ## Local checkout
 
-Use Node 24.19.0 and npm 11.17.0 from the tested toolchain. From the repository root:
+Use the tested Node 24.19.0 distribution with npm 11.17.0 and Go 1.27.4 on Linux x86_64. From the repository root:
 
 ```sh
 npm ci --ignore-scripts
@@ -14,10 +14,10 @@ npm run dev
 
 Browser checks may use an operator-provided Chromium executable through the `WEB_TEST_CHROMIUM` process variable. CI uses the Playwright-managed browser. This test override never changes application configuration.
 
-Development URL: http://127.0.0.1:5173. To run the built shell separately:
+Development URL: http://127.0.0.1:5173. For the supervised [local plan checker](ENGINE_LAUNCH.md), use a different port if needed.
 
 ```sh
-npm run build
+npm run setup
 npm start -- --port 4301
 ```
 
@@ -25,9 +25,9 @@ Built URL: http://127.0.0.1:4301. Browser routing uses hashes and hosting at the
 
 ## What is runnable
 
-The responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints are implemented. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. This is not a domain import or a security assessment. The PWA manifest supplies install metadata; there is no service worker or offline claim. Cache rules retain only fingerprinted static assets; HTML and runtime configuration are no-store.
+The static package contains a responsive React workspace, forty-step product roadmap, local bounded JSON structure preview, Node static server and its health endpoints. Preview uses tab memory, does not persist files and does not send them to the server. Reload clears the preview. This is not a domain import or a security assessment. The PWA manifest supplies install metadata; there is no service worker or offline claim. Cache rules retain only fingerprinted static assets; HTML and runtime configuration are no-store.
 
-`GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. Neither proves engine/provider/database health. `/api` and all `/api/` routes return 503 while the engine is unavailable. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
+`GET /healthz` covers the web process; `GET /readyz` covers web assets and valid startup configuration. In the standalone web package neither probe covers the engine. The unified supervisor also verifies the Go process before opening the web port. Only the checker API is enabled in that mode. `/api` and all `/api/` routes return 503 while the engine is unavailable. No upload endpoint or authentication service is created. Engine admission cannot be enabled by a public config flag.
 
 ## Build an artifact
 
@@ -68,4 +68,4 @@ For KeyHelix, no plaintext secrets may enter browser file preview; import only s
 
 ## Reproduce source evidence
 
-Run `python3 scripts/source_identity.py --check` against the committed checkout. The digest covers tracked and deliverable untracked files, excluding only the self-referential evidence JSON and SHA256SUMS.txt. Build/test output directories are ignored. Verification evidence records web-only checks and the exact tested runtime; it does not certify the domain engine.
+Run `python3 scripts/verify_ci_source.py` with full history against a clean committed checkout. The digest covers tracked and deliverable untracked files, excluding only the self-referential evidence JSON and SHA256SUMS.txt. Build/test output directories are ignored. Verification evidence records web-only checks and the exact tested runtime; it does not certify the domain engine.

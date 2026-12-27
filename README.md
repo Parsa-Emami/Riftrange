@@ -5,11 +5,11 @@
 [CI source integrity and dependency updates](docs/engineering/CI_SOURCE_INTEGRITY.md)
 
 
-Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: web foundation; complete domain workflow pending.**
+Open-source local-first web application under [Apache-2.0](LICENSE). **Current implementation: local Go plan checker with execution disabled. Complete domain workflow pending.**
 
 ## Clone and run the current workspace
 
-Prerequisites: Git, Node 24.19.0 and npm 11.17.0 (the version bundled with the verified Node distribution).
+Prerequisites: Linux x86_64, Go 1.27.4, Git, Node 24.19.0 and npm 11.17.0 (the version bundled with the verified Node distribution).
 
 ```sh
 git clone https://github.com/Parsa-Emami/Riftrange.git
@@ -18,7 +18,7 @@ npm run setup
 npm start
 ```
 
-Open http://127.0.0.1:4173. Current features are a roadmap browser and local bounded JSON structure preview. No Python, database, paid/cloud account, public domain or sibling clone is needed for this shell. It does not run the domain engine. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
+Open http://127.0.0.1:4173. Current features are a roadmap browser and local bounded JSON structure preview. No Python, database, paid/cloud account, public domain or sibling clone is needed for this shell. The [local engine](docs/engineering/ENGINE_LAUNCH.md) checks one synthetic plan without provisioning resources. [Clone guide](docs/engineering/CLONE_TO_RUN.md).
 
 ## Full product endpoint
 

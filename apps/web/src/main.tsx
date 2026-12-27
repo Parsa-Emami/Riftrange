@@ -9,6 +9,49 @@ type Runtime = { projectId: string; apiBasePath: string; engineEnabled: false; m
 type Route = 'workspace' | 'roadmap';
 function route(): Route { return location.hash === '#roadmap' ? 'roadmap' : 'workspace'; }
 
+type CheckResult = {
+  service: 'riftrange'; version: string; execution: false;
+  status: 'plan_valid' | 'invalid_ttl' | 'invalid_plan';
+};
+
+function PlanCheck() {
+  const [seconds, setSeconds] = useState('900');
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState('');
+  async function check() {
+    setPending(true);
+    setMessage('');
+    try {
+      const response = await fetch('/api/v1/plan/check', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(5000),
+        body: JSON.stringify({ schema_version: 1, template: 'template-harmless-v1',
+          capability: 'observe-health', ttl_seconds: Number(seconds) }),
+      });
+      const result: CheckResult = await response.json();
+      if (result.service !== 'riftrange' || result.execution !== false || result.version !== '0.0.1') throw new Error();
+      if (response.ok && result.status === 'plan_valid') {
+        setMessage('Plan accepted by the local engine v' + result.version + '. No lab started.');
+      } else if (result.status === 'invalid_ttl' || result.status === 'invalid_plan') {
+        setMessage('Enter a whole number of seconds from 1 to 1800.');
+      } else throw new Error();
+    } catch {
+      setMessage('Plan check unavailable. Start the local workspace with npm start.');
+    } finally { setPending(false); }
+  }
+  return <section className="panel" aria-labelledby="reference-heading">
+    <div className="eyebrow">Local engine · validation only</div>
+    <h2 id="reference-heading">Check the sample plan</h2>
+    <p>One health observer, no external connections. Only this sample and duration go to the local engine.</p>
+    <div className="filters">
+      <label>Duration in seconds<input type="number" value={seconds} disabled={pending}
+        onChange={event => { setSeconds(event.target.value); setMessage(''); }} /></label>
+      <button disabled={pending} onClick={check}>{pending ? 'Checking…' : 'Check plan'}</button>
+    </div>
+    <p aria-live="polite">{message}</p>
+  </section>;
+}
+
 function App({ config }: { config: Runtime }) {
   const [page, setPage] = useState<Route>(route);
   const [query, setQuery] = useState('');
@@ -44,10 +87,11 @@ function App({ config }: { config: Runtime }) {
       <h1>{page === 'workspace' ? project.title : 'A clear path to release.'}</h1>
       <p className="intro">{page === 'workspace' ? project.description : 'Track the product plan separately from the web foundation. Each task includes an acceptance target.'}</p>
       {page === 'workspace' ? <>
-        <section className="notice" aria-label="Availability"><span className="dot"/>The workspace is available. The {project.name} engine is awaiting integration; this release does not produce security results.</section>
+        <section className="notice" aria-label="Availability"><span className="dot"/>This workspace supports offline plan checks only. Provisioning and execution are unavailable.</section>
+        <PlanCheck/>
         <div className="grid"><section className="panel"><div className="eyebrow">Local file preview</div><h2>Inspect a document</h2><p>Choose a JSON file to inspect its top-level fields. The file stays in memory in this tab and is not uploaded or saved.</p><label className="file-button">Choose JSON file<input aria-label="Choose JSON file" type="file" accept=".json,application/json" onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }}/></label><p className="muted">Maximum {Math.round(config.maxPreviewBytes / 1024)} KiB · JSON structure only</p>
           {error && <p role="alert" className="error">{error}</p>}
-          {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><p className="muted">JSON structure checked. Domain validation requires the engine.</p><button onClick={() => { generation.current++; setPreview(null); }}>Clear preview</button></div>}
+          {preview && <div className="preview" role="status"><h3>{preview.name}</h3><p>{preview.bytes} bytes · {preview.fields.length} top-level fields</p><ul>{preview.fields.slice(0, 30).map(field => <li key={field}><code>{field}</code></li>)}</ul><p className="muted">JSON structure checked. Files remain separate from the sample plan.</p><button onClick={() => { generation.current++; setPreview(null); }}>Clear preview</button></div>}
         </section><section className="panel"><div className="eyebrow">Product contract</div><h2>{project.documentType.replaceAll('-', ' ')}</h2><p>The engine will enforce these domain guarantees.</p><ul className="invariants">{project.invariants.map(invariant => <li key={invariant}>{invariant}</li>)}</ul><a className="text-link" href="#roadmap">Explore the implementation plan <span aria-hidden="true">→</span></a></section></div>
         <section className="panel"><div className="eyebrow">Web foundation</div><h2>Release preparation</h2><div className="milestones">{project.webTasks.map(task => <article key={task.id}><span className="task-id">{task.id}</span><h3>{task.title}</h3><span className={'state ' + task.status}>{task.status.replaceAll('_', ' ')}</span></article>)}</div></section>
       </> : <section className="panel"><div className="filters"><label>Search tasks<input value={query} onChange={event => setQuery(event.target.value)} placeholder="ID or task title" type="search"/></label><label>Stage<select value={stage} onChange={event => setStage(event.target.value)}><option value="all">All stages</option>{[...new Set(project.tasks.map(task => task.stage))].map(value => <option key={value} value={value}>{value}</option>)}</select></label></div><p aria-live="polite" className="muted">{tasks.length} of {project.tasks.length} product tasks</p><ol className="tasks">{tasks.map(task => <li key={task.id}><div className="task-line"><span className="task-id">{task.id}</span><h2>{task.title}</h2><span className="state">{task.status.replaceAll('_', ' ')}</span></div><p>{task.acceptance.join(' ')}</p><p className="muted">Stage: {task.stage} · Prerequisites: {task.dependsOn.join(', ') || 'None'}</p></li>)}</ol>{tasks.length === 0 && <p>No matching tasks.</p>}</section>}
