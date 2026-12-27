@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "project": "RiftRange",
+  "commit_id": "C03",
+  "date": "2026-12-27",
+  "planning_template": false,
+  "passed": true,
+  "scope": "Local C03 lifecycle and synthetic plan checks. No lab execution, durable state, provider or release acceptance.",
+  "base_commit": "f5d3c4dc0d7407bd8fab580728ee46814e5375a8",
+  "tested_git_sha": "38b46bd6f0d111a239c047a0a5292cc5eade9a31",
+  "tested_tree": "f76d9f4b12deac25743fc04eb75096adab091438",
+  "source_identity": "sha256:b59d96bb729877aa077a81040b1f747b25a10773a506775cacd3ff340ac15536",
+  "source_identity_method": "scripts/verify_ci_source.py on testing commit, excluding docs/evidence and SHA256SUMS.txt",
+  "environment": {
+    "platform": "Linux amd64",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "go": "1.27.4",
+    "go_distribution_sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+    "playwright": "1.66.0",
+    "chromium": "158.0.8127.0",
+    "host": "9 CPUs available to Node, 10451402752 bytes visible memory. No capacity claim.",
+    "provider": "None required for offline validation. Podman was not exercised."
+  },
+  "fixtures": [
+    {
+      "path": "tests/fixtures/riftrange/C03/negative.json",
+      "sha256": "05d4e8400f10044f5d1930deaf80b8b21c850ca9f16786c1ac551aa8b232c84c",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "tests/fixtures/riftrange/C03/positive.json",
+      "sha256": "543f728ba9fa1be46754a8b004a6c5334cde255b778438a3b6de2c514adbfdc4",
+      "license": "Apache-2.0"
+    }
+  ],
+  "commands": [
+    {
+      "command": "npm run setup",
+      "exit_code": 0,
+      "output": "27 locked web packages installed, static workspace built and local Go binary prepared."
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "40 detailed tasks validated."
+    },
+    {
+      "command": "go test ./...",
+      "exit_code": 0,
+      "output": "Passed cmd/riftrange tests for bounded plan validation and loopback HTTP boundaries."
+    },
+    {
+      "command": "go test -count=1 ./...",
+      "exit_code": 0,
+      "output": "Uncached package tests passed."
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "output": "No diagnostics."
+    },
+    {
+      "command": "npm run test:engine",
+      "exit_code": 0,
+      "output": "Go tests and five real process tests passed across five consecutive runs. SIGINT/SIGTERM, same-port restart, missing Go, partial setup, occupied port, child crash and parent loss covered."
+    },
+    {
+      "command": "npm run check",
+      "exit_code": 0,
+      "output": "TypeScript, production build, Go and 52 Node tests passed with no skips."
+    },
+    {
+      "command": "WEB_TEST_CHROMIUM=/tmp/chromium npm run test:browser",
+      "exit_code": 0,
+      "output": "3 tests passed. Verified sample submission, invalid duration, explicit unavailable state, no preview data in request, navigation and malformed configuration handling."
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "Isolated clone of the tested Git tree installed, built and returned real engine health. Execution remained off."
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "Web and engine built. Core readiness false."
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "Contract checks passed."
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tests/engineering -p 'test_*.py'",
+      "exit_code": 0,
+      "output": "10 source integrity tests passed."
+    },
+    {
+      "command": "python3 -B scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "Exact tree and historical evidence passed with all branch refs fetched."
+    }
+  ],
+  "observations": [
+    "An intermediate restart check encountered a connection reset. Regression tests now read and verify all error bodies before shutdown. Five repeated lifecycle runs passed.",
+    "A separate npm start -- --port 0 process-group SIGINT smoke ended npm by signal 2 and verified both sockets closed.",
+    "Single-branch clones miss historical C02 evidence commit 5df94d5. Fetch all remote branch refs for the full-history check."
+  ],
+  "hosted_ci_verified": false,
+  "core_ready": false
+}

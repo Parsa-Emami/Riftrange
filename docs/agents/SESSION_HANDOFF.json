@@ -1,26 +1,118 @@
 {
   "project": "RiftRange",
-  "date": "2026-12-09",
-  "base_commit": "5df94d5b8c42a82b9b336ee932b04e66682f00ef",
-  "scope": "C02 verified: reproducible toolchain, exact provider provenance and non-root Rootless Podman acceptance",
+  "date": "2026-12-27",
+  "base_commit": "f5d3c4dc0d7407bd8fab580728ee46814e5375a8",
+  "tested_git_sha": "38b46bd6f0d111a239c047a0a5292cc5eade9a31",
+  "tested_source_identity": "sha256:b59d96bb729877aa077a81040b1f747b25a10773a506775cacd3ff340ac15536",
+  "scope": "Local C03 lifecycle and synthetic plan checks. No lab execution, durable state, provider or release acceptance.",
   "core_tasks_verified": [
     "C01",
-    "C02"
+    "C02",
+    "C03"
   ],
   "commands": [
-    "npm run validate:plan",
-    "node scripts/verify-resources.mjs",
-    "node scripts/verify-resources.mjs --verify-downloads DIR",
-    "node scripts/verify-resources.mjs --verify-podman-source DIR",
-    "node scripts/verify-resources.mjs --verify-helper-packages",
-    "node scripts/verify-resources.mjs --probe-host",
-    "npm ci --ignore-scripts",
-    "npm test"
+    {
+      "command": "npm run setup",
+      "exit_code": 0,
+      "output": "27 locked web packages installed, static workspace built and local Go binary prepared."
+    },
+    {
+      "command": "npm run validate:plan",
+      "exit_code": 0,
+      "output": "40 detailed tasks validated."
+    },
+    {
+      "command": "go test ./...",
+      "exit_code": 0,
+      "output": "Passed cmd/riftrange tests for bounded plan validation and loopback HTTP boundaries."
+    },
+    {
+      "command": "go test -count=1 ./...",
+      "exit_code": 0,
+      "output": "Uncached package tests passed."
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "output": "No diagnostics."
+    },
+    {
+      "command": "npm run test:engine",
+      "exit_code": 0,
+      "output": "Go tests and five real process tests passed across five consecutive runs. SIGINT/SIGTERM, same-port restart, missing Go, partial setup, occupied port, child crash and parent loss covered."
+    },
+    {
+      "command": "npm run check",
+      "exit_code": 0,
+      "output": "TypeScript, production build, Go and 52 Node tests passed with no skips."
+    },
+    {
+      "command": "WEB_TEST_CHROMIUM=/tmp/chromium npm run test:browser",
+      "exit_code": 0,
+      "output": "3 tests passed. Verified sample submission, invalid duration, explicit unavailable state, no preview data in request, navigation and malformed configuration handling."
+    },
+    {
+      "command": "npm run test:clone",
+      "exit_code": 0,
+      "output": "Isolated clone of the tested Git tree installed, built and returned real engine health. Execution remained off."
+    },
+    {
+      "command": "npm run doctor",
+      "exit_code": 0,
+      "output": "Web and engine built. Core readiness false."
+    },
+    {
+      "command": "python3 scripts/validate_repo.py",
+      "exit_code": 0,
+      "output": "Contract checks passed."
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tests/engineering -p 'test_*.py'",
+      "exit_code": 0,
+      "output": "10 source integrity tests passed."
+    },
+    {
+      "command": "python3 -B scripts/verify_ci_source.py",
+      "exit_code": 0,
+      "output": "Exact tree and historical evidence passed with all branch refs fetched."
+    }
   ],
-  "validation_results": "docs/evidence/C02.json",
+  "validation_results": "docs/evidence/C03.json",
+  "changed_paths": [
+    ".github/workflows/resource-provenance.yml",
+    ".github/workflows/web.yml",
+    "README.md",
+    "START_HERE.md",
+    "apps/web/src/generated/project.json",
+    "apps/web/src/main.tsx",
+    "cmd/riftrange/main.go",
+    "cmd/riftrange/main_test.go",
+    "docs/agents/SESSION_HANDOFF.json",
+    "docs/engineering/BOOTSTRAP_EVIDENCE.md",
+    "docs/engineering/CLONE_TO_RUN.md",
+    "docs/engineering/ENGINE_LAUNCH.md",
+    "docs/engineering/WEB_RUNBOOK.md",
+    "docs/evidence/C03.json",
+    "go.mod",
+    "package.json",
+    "plans/progress.json",
+    "plans/project-state.json",
+    "scripts/clone-smoke.mjs",
+    "scripts/oss-bootstrap.mjs",
+    "scripts/serve-web.mjs",
+    "scripts/start-local.mjs",
+    "tests/browser/workspace.spec.ts",
+    "tests/fixtures/riftrange/C03/README.md",
+    "tests/fixtures/riftrange/C03/negative.json",
+    "tests/fixtures/riftrange/C03/positive.json",
+    "tests/web/local-launch.test.mjs"
+  ],
   "protected_paths_changed": [],
   "current_core_ready": false,
-  "next_task": "C03",
+  "next_task": "C04",
   "next_command": "npm run plan -- next",
-  "continuation": "C01 and C02 are verified. C02 locks Node 24.19.0/npm 11.17.0, Go 1.27.4, signed Podman 6.2.1 source and exact Ubuntu 26.04 rootless helper packages. C03 is next: implement the first Go engine lifecycle, supervised loopback launch and typed plan-validation flow. Do not claim lab execution, durable storage or container provisioning; those belong to later tasks."
+  "blockers": [
+    "Remote CI not yet run for C03. Preserve the tested source commit when merging."
+  ],
+  "continuation": "C03 local startup and offline plan checks passed. C04 is next. Keep execution disabled. No lab provisioning, durable storage, provider action or hosted release is claimed."
 }
