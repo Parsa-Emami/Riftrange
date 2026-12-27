@@ -33,7 +33,7 @@ jobs:
             aardvark-dns=1.16.0-3 \
             passt=0.0~git20260120.386b5f5-1 \
             fuse-overlayfs=1.14-1build2 \
-            uidmap=1:4.17.4-2ubuntu3
+            uidmap=1:4.17.4-2ubuntu3.2
           runner_user="$(id -un)"
           if ! grep -q "^${runner_user}:" /etc/subuid; then
             echo "${runner_user}:100000:65536" | sudo tee -a /etc/subuid >/dev/null

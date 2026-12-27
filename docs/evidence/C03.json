@@ -107,5 +107,17 @@
     "Single-branch clones miss historical C02 evidence commit 5df94d5. Fetch all remote branch refs for the full-history check."
   ],
   "hosted_ci_verified": false,
-  "core_ready": false
+  "core_ready": false,
+  "results": {
+    "node_tests": 52,
+    "browser_tests": 3,
+    "source_integrity_tests": 10,
+    "lifecycle_cases": 5,
+    "consecutive_lifecycle_runs": 5,
+    "go_tests": "passed",
+    "go_vet": "passed",
+    "isolated_clone_health": "passed",
+    "provider_execution": false,
+    "core_ready": false
+  }
 }

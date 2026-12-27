@@ -163,7 +163,7 @@
       },
       {
         "package": "uidmap",
-        "version": "1:4.17.4-2ubuntu3",
+        "version": "1:4.17.4-2ubuntu3.2",
         "commands": [
           "newuidmap",
           "newgidmap"
