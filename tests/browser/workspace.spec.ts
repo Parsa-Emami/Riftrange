@@ -27,3 +27,24 @@ test('configuration failure blocks workspace startup', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Workspace unavailable' })).toBeVisible();
   await expect(page.getByLabel('Choose JSON file')).toHaveCount(0);
 });
+
+test('the sample plan uses only the local checker and excludes preview bytes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Choose JSON file').setInputFiles({
+    name: 'private.json', mimeType: 'application/json', buffer: Buffer.from('{"private":"never-send"}'),
+  });
+  await expect(page.getByRole('status')).toContainText('private.json');
+  const check = page.getByRole('button', { name: 'Check plan' });
+  const request = page.waitForRequest('**/api/v1/plan/check');
+  await check.click();
+  expect((await request).postDataJSON()).toEqual({
+    schema_version: 1, template: 'template-harmless-v1', capability: 'observe-health', ttl_seconds: 900,
+  });
+  await expect(page.getByText('Plan accepted by the local engine v0.0.1. No lab started.')).toBeVisible();
+  await page.getByLabel('Duration in seconds').fill('1801');
+  await check.click();
+  await expect(page.getByText('Enter a whole number of seconds from 1 to 1800.')).toBeVisible();
+  await page.route('**/api/v1/plan/check', route => route.fulfill({status: 503, body: '{}'}));
+  await check.click();
+  await expect(page.getByText(/Plan check unavailable/)).toBeVisible();
+});

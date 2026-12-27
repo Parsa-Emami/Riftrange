@@ -1,13 +1,13 @@
 # Continue RiftRange
 
-Current: web foundation; full domain workflow pending.
+Current: supervised local plan checker. Full domain workflow pending.
 
 ```sh
 npm run setup
 npm start
 ```
 
-Open http://127.0.0.1:4173. Read docs/engineering/CLONE_TO_RUN.md for actual prerequisites/capability. For implementation read AGENTS.md, docs/agents/EXECUTION_CONTRACT.md and ROADMAP.md, then use:
+Use Go 1.27.4 on Linux x86_64 and Node 24.19+ within Node 24. Open http://127.0.0.1:4173. Read docs/engineering/CLONE_TO_RUN.md for actual prerequisites/capability. For implementation read AGENTS.md, docs/agents/EXECUTION_CONTRACT.md and ROADMAP.md, then use:
 
 ```sh
 npm run validate:plan

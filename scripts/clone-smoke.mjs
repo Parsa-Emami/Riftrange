@@ -42,32 +42,29 @@ try {
   if (!process.env.npm_execpath) throw new Error('Invoke through npm run test:clone.');
   run(process.execPath, [process.env.npm_execpath, 'run', 'setup'], checkout);
 
-  const launch = `
-    import { createWebServer } from './scripts/serve-web.mjs';
-    import fs from 'node:fs';
-    const config = JSON.parse(fs.readFileSync('ops/web/runtime-config.json'));
-    const instance = createWebServer({ root: 'dist/web', config, projectId: config.projectId });
-    instance.listen(0, '127.0.0.1', () => console.log(instance.address().port));
-  `;
-  server = spawn(process.execPath, ['--input-type=module', '-e', launch], {
+  server = spawn(process.execPath, ['scripts/start-local.mjs', '--port', '0'], {
     cwd: checkout, stdio: ['ignore', 'pipe', 'pipe'],
   });
   const port = await new Promise((accept, reject) => {
     const timer = setTimeout(() => reject(new Error('Startup deadline')), 10000);
     server.once('error', error => { clearTimeout(timer); reject(error); });
     server.once('exit', () => { clearTimeout(timer); reject(new Error('Server exited')); });
-    server.stdout.once('data', data => { clearTimeout(timer); accept(Number(data.toString().trim())); });
+    server.stdout.once('data', data => { clearTimeout(timer); accept(JSON.parse(data.toString()).port); });
   });
   const base = 'http://127.0.0.1:' + port;
   const health = await fetch(base + '/readyz');
   const state = await health.json();
-  if (!health.ok || state.engineReady !== false || (await fetch(base + '/api/v1/unimplemented')).status !== 503) {
+  if (!health.ok || state.engineReady !== true || state.scope !== 'plan-check' || (await fetch(base + '/api/v1/unimplemented')).status !== 503) {
     throw new Error('Incorrect readiness boundary');
   }
+  const engine = await fetch(base + '/api/v1/health');
+  const actual = await engine.json();
+  if (!engine.ok || actual.service !== 'riftrange' || actual.status !== 'ok' || actual.execution !== false)
+    throw new Error('Plan checker unavailable');
   if (!(await fetch(base)).ok) throw new Error('Workspace unavailable');
   console.log(JSON.stringify({
     passed: true, stagedTree: tree,
-    proof: 'real git clone -> npm run setup -> web startup', coreReady: false,
+    proof: 'real git clone -> npm run setup -> supervised web and Go health', coreReady: false,
   }));
 } finally {
   if (server && server.exitCode === null && server.pid) {

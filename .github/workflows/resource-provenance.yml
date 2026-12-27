@@ -141,4 +141,5 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run validate:plan
+          npm run setup -- --skip-install
           npm test
